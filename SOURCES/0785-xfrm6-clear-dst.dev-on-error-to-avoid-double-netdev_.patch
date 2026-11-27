@@ -1,0 +1,74 @@
+From 5ad376bf49db5c785144e1ff1d65c0de5b4cf861 Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Fri, 13 Nov 2026 13:25:46 -0500
+Subject: [PATCH] xfrm6: clear dst.dev on error to avoid double netdev_put in
+ xfrm6_fill_dst()
+
+jira VULN-224853
+cve CVE-2026-64580
+commit-author Xiang Mei (Microsoft) <xmei5@asu.edu>
+commit 136992de9bb91871084ae52d172610541c76e4d2
+upstream-diff |
+    xfrm6_policy.c: same one-line fix as upstream, adapted to this
+    tree's error path shape. This tree uses
+    dev_put_track(dev, &xdst->u.dst.dev_tracker) (upstream uses
+    netdev_put(dev, &xdst->u.dst.dev_tracker)); xdst->u.dst.dev = NULL
+    is inserted after the put exactly as upstream. Safe here because
+    this tree's dev_put_track() guards the put with if (dev)
+    (netdevice.h), so dst_destroy()'s dev_put_track(dst->dev, ...) is a
+    no-op for the cleared device. The double put this prevents:
+    xfrm6_fill_dst() drops the reference it took via netdev_hold but
+    leaves dst->dev set, so the caller's dst_release_immediate() ->
+    dst_destroy() would put it a second time.
+
+On the error path where in6_dev_get(dev) returns NULL, xfrm6_fill_dst()
+releases the device reference with netdev_put() but leaves
+xdst->u.dst.dev set. dst_destroy() later calls netdev_put(dst->dev)
+again, so the same net_device reference is released twice, underflowing
+its refcount (ref_tracker WARNING + "unregister_netdevice: waiting for
+<dev> to become free").
+
+Clear xdst->u.dst.dev after the netdev_put(), the same way the XFRM
+device-offload paths xfrm_dev_state_add() and xfrm_dev_policy_add() in
+net/xfrm/xfrm_device.c NULL ->dev when releasing the reference on error.
+
+  ref_tracker: reference already released.
+  ref_tracker: allocated in:
+   xfrm6_fill_dst (net/ipv6/xfrm6_policy.c:86)
+   ...
+   udpv6_sendmsg (net/ipv6/udp.c:1696)
+   ...
+  ref_tracker: freed in:
+   xfrm6_fill_dst (net/ipv6/xfrm6_policy.c:90)
+   ...
+  WARNING: lib/ref_tracker.c:322 at ref_tracker_free+0x58b/0x780
+   dst_destroy (net/core/dst.c:115)
+   rcu_core
+   handle_softirqs
+   ...
+
+Fixes: 84c4a9dfbf43 ("xfrm6: release dev before returning error")
+	Reported-by: AutonomousCodeSecurity@microsoft.com
+	Signed-off-by: Xiang Mei (Microsoft) <xmei5@asu.edu>
+	Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+(cherry picked from commit 136992de9bb91871084ae52d172610541c76e4d2)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ net/ipv6/xfrm6_policy.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/net/ipv6/xfrm6_policy.c b/net/ipv6/xfrm6_policy.c
+index 2261e42c52c5..e0f8de512cbb 100644
+--- a/net/ipv6/xfrm6_policy.c
++++ b/net/ipv6/xfrm6_policy.c
+@@ -78,6 +78,7 @@ static int xfrm6_fill_dst(struct xfrm_dst *xdst, struct net_device *dev,
+ 	xdst->u.rt6.rt6i_idev = in6_dev_get(dev);
+ 	if (!xdst->u.rt6.rt6i_idev) {
+ 		dev_put_track(dev, &xdst->u.dst.dev_tracker);
++		xdst->u.dst.dev = NULL;
+ 		return -ENODEV;
+ 	}
+ 
+-- 
+2.51.0
+

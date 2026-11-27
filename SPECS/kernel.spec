@@ -3,7 +3,7 @@
 # environment changes that affect %%install need to go
 # here before the %%install macro is pre-built.
 
-%define ciq_patch_version 46
+%define ciq_patch_version 47
 %define ciq_build_id 1
 %define ciq_patch_build_str +%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el9_2_ciq
@@ -1765,6 +1765,40 @@ Patch1000797: 0752-ipv6-rpl-fix-hdrlen-overflow-in-ipv6_rpl_srh_decompr.patch
 Patch1000798: 0753-KVM-nVMX-Hide-shadow-VMCS-right-after-VMCLEAR.patch
 Patch1000799: 0754-net-lock-the-socket-in-sock_gettstamp.patch
 Patch1000800: 0755-inet-reject-unhashed-sockets-during-established-look.patch
+#CIQ Patch Version: 284.30.1+47.1.el9_2_ciq
+Patch1000801: 0756-scsi-libiscsi_tcp-Bound-SCSI-Response-data-segment-t.patch
+Patch1000802: 0757-nvme-tcp-fix-host-memory-disclosure-on-R2T-for-a-rea.patch
+Patch1000803: 0758-KEYS-encrypted-fix-integer-overflow-of-datablob_len.patch
+Patch1000804: 0759-netfilter-bridge-fix-stale-prevhdr-pointer-in-br_ip6.patch
+Patch1000805: 0760-rhashtable-clear-stale-iter-p-on-table-restart.patch
+Patch1000806: 0761-assoc_array-don-t-lose-objects-when-a-shortcut-is-sp.patch
+Patch1000807: 0762-assoc_array-don-t-lose-objects-when-a-root-shortcut-.patch
+Patch1000808: 0763-assoc_array-don-t-chain-a-new-shortcut-onto-an-exist.patch
+Patch1000809: 0764-assoc_array-keep-gc-s-cleanup-out-of-the-live-tree-o.patch
+Patch1000810: 0765-ipv6-exthdrs-get-rid-of-indirect-calls-in-ip6_parse_.patch
+Patch1000811: 0766-ipv6-exthdrs-refresh-nh-after-handling-HAO-option.patch
+Patch1000812: 0767-ipv6-exthdrs-refresh-nh-pointer-after-ipv6_hop_jumbo.patch
+Patch1000813: 0768-nfsd-preflight-SEQUENCE-replies-before-accepting-a-s.patch
+Patch1000814: 0769-drm-amdkfd-Fix-out-of-bounds-write-in-kfd_event_page.patch
+Patch1000815: 0770-drm-amdgpu-zero-initialize-GART-table-on-allocation.patch
+Patch1000816: 0771-drm-amd-display-Validate-payload-length-and-link_ind.patch
+Patch1000817: 0772-drm-i915-Fix-potential-UAF-in-TTM-object-purge.patch
+Patch1000818: 0773-tunnels-load-network-headers-after-skb_cow-in-iptunn.patch
+Patch1000819: 0774-tunnels-do-not-assume-transport-header-in-iptunnel_p.patch
+Patch1000820: 0775-Bluetooth-RFCOMM-validate-skb-length-in-MCC-handlers.patch
+Patch1000821: 0776-drm-amd-display-Clamp-VBIOS-HDMI-retimer-register-co.patch
+Patch1000822: 0777-sctp-validate-stream-count-in-sctp_process_strreset_.patch
+Patch1000823: 0778-bonding-alb-re-check-primary_is_promisc-under-RTNL-i.patch
+Patch1000824: 0779-nexthop-initialize-extack-in-nh_res_bucket_migrate.patch
+Patch1000825: 0780-netfilter-nft_payload-fix-mask-build-for-partial-fie.patch
+Patch1000826: 0781-xfrm-hold-net_device-reference-under-RCU-in-bundle-c.patch
+Patch1000827: 0782-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.patch
+Patch1000828: 0783-rds-tcp-unregister-sysctl-before-tearing-down-listen.patch
+Patch1000829: 0784-tipc-fix-u16-MTU-truncation-in-media-and-bearer-MTU-.patch
+Patch1000830: 0785-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.patch
+Patch1000831: 0786-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
+Patch1000832: 0787-net-openvswitch-check-Ethernet-header-length-in-key_.patch
+Patch1000833: 0788-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
 
 # END OF PATCH DEFINITIONS
 
@@ -3244,6 +3278,39 @@ ApplyOptionalPatch 0752-ipv6-rpl-fix-hdrlen-overflow-in-ipv6_rpl_srh_decompr.pat
 ApplyOptionalPatch 0753-KVM-nVMX-Hide-shadow-VMCS-right-after-VMCLEAR.patch
 ApplyOptionalPatch 0754-net-lock-the-socket-in-sock_gettstamp.patch
 ApplyOptionalPatch 0755-inet-reject-unhashed-sockets-during-established-look.patch
+ApplyOptionalPatch 0756-scsi-libiscsi_tcp-Bound-SCSI-Response-data-segment-t.patch
+ApplyOptionalPatch 0757-nvme-tcp-fix-host-memory-disclosure-on-R2T-for-a-rea.patch
+ApplyOptionalPatch 0758-KEYS-encrypted-fix-integer-overflow-of-datablob_len.patch
+ApplyOptionalPatch 0759-netfilter-bridge-fix-stale-prevhdr-pointer-in-br_ip6.patch
+ApplyOptionalPatch 0760-rhashtable-clear-stale-iter-p-on-table-restart.patch
+ApplyOptionalPatch 0761-assoc_array-don-t-lose-objects-when-a-shortcut-is-sp.patch
+ApplyOptionalPatch 0762-assoc_array-don-t-lose-objects-when-a-root-shortcut-.patch
+ApplyOptionalPatch 0763-assoc_array-don-t-chain-a-new-shortcut-onto-an-exist.patch
+ApplyOptionalPatch 0764-assoc_array-keep-gc-s-cleanup-out-of-the-live-tree-o.patch
+ApplyOptionalPatch 0765-ipv6-exthdrs-get-rid-of-indirect-calls-in-ip6_parse_.patch
+ApplyOptionalPatch 0766-ipv6-exthdrs-refresh-nh-after-handling-HAO-option.patch
+ApplyOptionalPatch 0767-ipv6-exthdrs-refresh-nh-pointer-after-ipv6_hop_jumbo.patch
+ApplyOptionalPatch 0768-nfsd-preflight-SEQUENCE-replies-before-accepting-a-s.patch
+ApplyOptionalPatch 0769-drm-amdkfd-Fix-out-of-bounds-write-in-kfd_event_page.patch
+ApplyOptionalPatch 0770-drm-amdgpu-zero-initialize-GART-table-on-allocation.patch
+ApplyOptionalPatch 0771-drm-amd-display-Validate-payload-length-and-link_ind.patch
+ApplyOptionalPatch 0772-drm-i915-Fix-potential-UAF-in-TTM-object-purge.patch
+ApplyOptionalPatch 0773-tunnels-load-network-headers-after-skb_cow-in-iptunn.patch
+ApplyOptionalPatch 0774-tunnels-do-not-assume-transport-header-in-iptunnel_p.patch
+ApplyOptionalPatch 0775-Bluetooth-RFCOMM-validate-skb-length-in-MCC-handlers.patch
+ApplyOptionalPatch 0776-drm-amd-display-Clamp-VBIOS-HDMI-retimer-register-co.patch
+ApplyOptionalPatch 0777-sctp-validate-stream-count-in-sctp_process_strreset_.patch
+ApplyOptionalPatch 0778-bonding-alb-re-check-primary_is_promisc-under-RTNL-i.patch
+ApplyOptionalPatch 0779-nexthop-initialize-extack-in-nh_res_bucket_migrate.patch
+ApplyOptionalPatch 0780-netfilter-nft_payload-fix-mask-build-for-partial-fie.patch
+ApplyOptionalPatch 0781-xfrm-hold-net_device-reference-under-RCU-in-bundle-c.patch
+ApplyOptionalPatch 0782-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.patch
+ApplyOptionalPatch 0783-rds-tcp-unregister-sysctl-before-tearing-down-listen.patch
+ApplyOptionalPatch 0784-tipc-fix-u16-MTU-truncation-in-media-and-bearer-MTU-.patch
+ApplyOptionalPatch 0785-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.patch
+ApplyOptionalPatch 0786-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
+ApplyOptionalPatch 0787-net-openvswitch-check-Ethernet-header-length-in-key_.patch
+ApplyOptionalPatch 0788-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
 
 # END OF PATCH APPLICATIONS
 
@@ -5127,6 +5194,41 @@ fi
 #
 #
 %changelog
+* Fri Nov 27 2026 Shreeya Patel <spatel@ciq.com> - 5.14.0-284.30.1+47.1.el9_2_ciq
+- netfilter: ipset: fix refcount race between list:set GC and swap (Brett Mastbergen) [ciqres] {CVE-2026-74748}
+- net/openvswitch: check Ethernet header length in key_extract() (Brett Mastbergen) [ciqres] {CVE-2026-74701}
+- net/sched: cls_u32: validate offshift to prevent shift-out-of-bounds (Brett Mastbergen) [ciqres] {CVE-2026-74544}
+- xfrm6: clear dst.dev on error to avoid double netdev_put in xfrm6_fill_dst() (Brett Mastbergen) [ciqres] {CVE-2026-64580}
+- tipc: fix u16 MTU truncation in media and bearer MTU validation (Brett Mastbergen) [ciqres] {CVE-2026-68297}
+- rds: tcp: unregister sysctl before tearing down listen socket (Brett Mastbergen) [ciqres] {CVE-2026-68290}
+- xfrm: fix sk_dst_cache double-free in xfrm_user_policy() (Brett Mastbergen) [ciqres] {CVE-2026-64581}
+- xfrm: hold net_device reference under RCU in bundle creation (Brett Mastbergen) [ciqres] {CVE-2026-98364}
+- netfilter: nft_payload: fix mask build for partial field offload (Brett Mastbergen) [ciqres] {CVE-2026-74579}
+- nexthop: initialize extack in nh_res_bucket_migrate() (Brett Mastbergen) [ciqres] {CVE-2026-64576}
+- bonding: alb: re-check primary_is_promisc under RTNL in bond_alb_monitor (Brett Mastbergen) [ciqres] {CVE-2026-74726}
+- sctp: validate stream count in sctp_process_strreset_inreq() (Brett Mastbergen) [ciqres] {CVE-2026-68315}
+- drm/amd/display: Clamp VBIOS HDMI retimer register count to array size (CIQ Kernel Automation) [ciqres] {CVE-2026-53136}
+- Bluetooth: RFCOMM: validate skb length in MCC handlers (CIQ Kernel Automation) [ciqres] {CVE-2026-53254}
+- tunnels: do not assume transport header in iptunnel_pmtud_check_icmp() (CIQ Kernel Automation) [ciqres] {CVE-2026-63992}
+- tunnels: load network headers after skb_cow() in iptunnel_pmtud_build_icmp[v6]() (CIQ Kernel Automation) [ciqres] {CVE-2026-63994}
+- drm/i915: Fix potential UAF in TTM object purge (CIQ Kernel Automation) [ciqres] {CVE-2026-63884}
+- drm/amd/display: Validate payload length and link_index in dc_process_dmub_aux_transfer_async (CIQ Kernel Automation) [ciqres] {CVE-2026-64219}
+- drm/amdgpu: zero-initialize GART table on allocation (CIQ Kernel Automation) [ciqres] {CVE-2026-53374}
+- drm/amdkfd: Fix out-of-bounds write in kfd_event_page_set() (CIQ Kernel Automation) [ciqres] {CVE-2026-43206}
+- nfsd: preflight SEQUENCE replies before accepting a slot (Shreeya Patel) [ciqres] {CVE-2026-99362}
+- ipv6: exthdrs: refresh nh pointer after ipv6_hop_jumbo() (Jori Koolstra) [ciqres] {CVE-2026-63924}
+- ipv6: exthdrs: refresh nh after handling HAO option (Jori Koolstra) [ciqres] {CVE-2026-63922}
+- ipv6: exthdrs: get rid of indirect calls in ip6_parse_tlv() (Jori Koolstra) [ciqres] {CVE-2026-63922 CVE-2026-63924}
+- assoc_array: keep gc's cleanup out of the live tree on allocation failure (Brett Mastbergen) [ciqres] {CVE-2026-99566}
+- assoc_array: don't chain a new shortcut onto an existing one (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- assoc_array: don't lose objects when a root shortcut is split at level 4 (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- assoc_array: don't lose objects when a shortcut is split on a word boundary (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- rhashtable: clear stale iter->p on table restart (Brett Mastbergen) [ciqres] {CVE-2026-64563}
+- netfilter: bridge: fix stale prevhdr pointer in br_ip6_fragment() (Brett Mastbergen) [ciqres] {CVE-2026-64554}
+- KEYS: encrypted: fix integer overflow of datablob_len (Brett Mastbergen) [ciqres] {CVE-2026-98222}
+- nvme-tcp: fix host memory disclosure on R2T for a read command (CIQ Kernel Automation) [ciqres] {CVE-2026-89481}
+- scsi: libiscsi_tcp: Bound SCSI Response data segment to the connection buffer (CIQ Kernel Automation) [ciqres] {CVE-2026-74556}
+
 * Thu Nov 12 2026 Jonathan Maple <jmaple@ciq.com> - 5.14.0-284.30.1+46.1.el9_2_ciq
 - inet: reject unhashed sockets during established lookups (Jonathan Maple) [ciqres] {CVE-2026-99288}
 - net: lock the socket in sock_gettstamp() (Brett Mastbergen) [ciqres] {CVE-2026-98276}

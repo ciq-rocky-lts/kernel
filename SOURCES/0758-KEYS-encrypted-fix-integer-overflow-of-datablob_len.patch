@@ -1,0 +1,94 @@
+From d0e9e0718eb667a3ac3237a3a960736df38fd569 Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Fri, 13 Nov 2026 12:26:28 -0500
+Subject: [PATCH] KEYS: encrypted: fix integer overflow of datablob_len
+
+jira VULN-219388
+cve CVE-2026-98222
+commit-author Cen Zhang <cenzhang@linux.microsoft.com>
+commit 8697c431e297eb0d0ab13dda6bc172b48a34f05c
+upstream-diff |
+    encrypted.c: check_add_overflow() calls replaced with explicit int
+    arithmetic and USHRT_MAX bounds checks, and the overflow.h include
+    dropped. This tree's check_add_overflow() macro is the type-strict
+    form: it wraps __builtin_add_overflow in same-type pointer checks,
+    and the upstream call sites mix operand types (size_t expression /
+    unsigned int / unsigned short pointer), which trips those pointer
+    comparisons as "comparison of distinct pointer types lacks a cast"
+    compiler warnings. add_key() payloads are bounded such that the int
+    sum cannot overflow (keyctl caps payloads at 1MB and the
+    encrypted-key datablob caps at 32767 bytes per component, so the
+    worst-case sum is ~70K), so int is safe; semantics match upstream
+    (reject totals that do not fit u16). kzalloc_flex() (upstream
+    6.13+) replaced with the equivalent kzalloc(sizeof(*epayload) +
+    payload_totallen) for this tree's payload_data[] flexible member.
+
+encrypted_key_alloc() stores datablob_len in a u16. It is computed from
+multiple string and payload lengths. If the result exceeds U16_MAX, the
+assignment truncates the allocation size. KASAN reports a 32760-byte
+slab-out-of-bounds write when __ekey_init() copies the master key
+description into the undersized buffer.
+
+The total payload length stored in key->datalen is also a u16. Use
+check_add_overflow() to reject values that do not fit either destination,
+and use kzalloc_flex() for the flexible-array allocation.
+
+Fixes: 7e70cb497850 ("keys: add new key-type encrypted")
+	Cc: stable@vger.kernel.org
+Assisted-by: GitHub-Copilot:claude-opus-4.6
+	Signed-off-by: Cen Zhang <cenzhang@linux.microsoft.com>
+	Signed-off-by: Francis Perron <francis@akrites.dev>
+	Reviewed-by: Jarkko Sakkinen <jarkko@kernel.org>
+	Tested-by: R Nageswara Sastry <rnsastry@linux.ibm.com>
+Link: https://lore.kernel.org/r/20260909153433.83117-1-cenzhang@linux.microsoft.com
+	Signed-off-by: Jarkko Sakkinen <jarkko@kernel.org>
+(cherry picked from commit 8697c431e297eb0d0ab13dda6bc172b48a34f05c)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ security/keys/encrypted-keys/encrypted.c | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/security/keys/encrypted-keys/encrypted.c b/security/keys/encrypted-keys/encrypted.c
+index 87432b35d771..d1c78d4eb6a2 100644
+--- a/security/keys/encrypted-keys/encrypted.c
++++ b/security/keys/encrypted-keys/encrypted.c
+@@ -599,6 +599,7 @@ static struct encrypted_key_payload *encrypted_key_alloc(struct key *key,
+ {
+ 	struct encrypted_key_payload *epayload = NULL;
+ 	unsigned short datablob_len;
++	unsigned short payload_totallen;
+ 	unsigned short decrypted_datalen;
+ 	unsigned short payload_datalen;
+ 	unsigned int encrypted_datalen;
+@@ -633,16 +634,23 @@ static struct encrypted_key_payload *encrypted_key_alloc(struct key *key,
+ 
+ 	encrypted_datalen = roundup(decrypted_datalen, blksize);
+ 
+-	datablob_len = format_len + 1 + strlen(master_desc) + 1
++	ret = format_len + 1 + strlen(master_desc) + 1
+ 	    + strlen(datalen) + 1 + ivsize + 1 + encrypted_datalen;
++	if (ret > USHRT_MAX)
++		return ERR_PTR(-EINVAL);
++	datablob_len = ret;
++
++	ret = datablob_len + payload_datalen + HASH_SIZE + 1;
++	if (ret > USHRT_MAX)
++		return ERR_PTR(-EINVAL);
++	payload_totallen = ret;
+ 
+-	ret = key_payload_reserve(key, payload_datalen + datablob_len
+-				  + HASH_SIZE + 1);
++	ret = key_payload_reserve(key, payload_totallen);
+ 	if (ret < 0)
+ 		return ERR_PTR(ret);
+ 
+-	epayload = kzalloc(sizeof(*epayload) + payload_datalen +
+-			   datablob_len + HASH_SIZE + 1, GFP_KERNEL);
++	epayload = kzalloc(sizeof(*epayload) + payload_totallen,
++			   GFP_KERNEL);
+ 	if (!epayload)
+ 		return ERR_PTR(-ENOMEM);
+ 
+-- 
+2.51.0
+
