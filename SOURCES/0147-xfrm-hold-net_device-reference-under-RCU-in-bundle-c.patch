@@ -1,0 +1,147 @@
+From 668e17b30433a1c402589d8dbf07d1983056c1ba Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Fri, 13 Nov 2026 13:18:53 -0500
+Subject: [PATCH] xfrm: hold net_device reference under RCU in bundle creation
+
+jira VULN-219160
+cve CVE-2026-98364
+commit-author Cen Zhang (Microsoft Security FORGE Labs) <blbllhy@gmail.com>
+commit 9fa903b24b1f46b4ff5443bcd4aca23e5c57f9c1
+upstream-diff |
+    xfrm_policy.c: adapted for this tree's dst and netdev lifecycles.
+    Upstream wraps the dst->dev read in rcu_read_lock() with the
+    dst_dev_rcu() helper and keeps the section open until
+    xfrm_fill_dst() has taken the device references it needs. That
+    protection model does not map to 3.10: dst_dev_rcu() does not
+    exist here, the dst->dev swap (dst_ifdown() in net/core/dst.c)
+    runs from NETDEV_UNREGISTER_FINAL inside netdev_run_todo() - after
+    both synchronize_net() calls in rollback_registered_many() - so
+    there is no grace period between the swap and the netdev free to
+    protect a pure RCU reader, and this tree's xfrm_fill_dst() takes
+    no device reference of its own for the section to bridge to.
+    Instead the read is done under rcu_read_lock() with
+    ACCESS_ONCE(dst->dev) and an explicit net_device reference is
+    taken (dev_hold(dev)) before the section is dropped, pinning the
+    device through xfrm_fill_dst(); dev_put(dev) releases it on the
+    success path and via a put_dev label on the error path (falls
+    through to free_dst). The put_states block is terminated with
+    goto free_dst before put_dev: every goto put_states site (state
+    allocation/lookup failures in the first loop) precedes the dev
+    assignment. Both vulnerable sites (xfrm_bundle_create and
+    xfrm_create_dummy_bundle) are fixed; this tree uses the older
+    dst0/dst_prev variable names so the upstream hunks did not apply.
+
+xfrm_bundle_create() and xfrm_create_dummy_bundle() read dst->dev into
+a local pointer without taking a device reference, then pass it to
+xfrm_fill_dst(). A concurrent RTM_DELLINK replaces dst->dev via
+dst_dev_put() and frees the old net_device, causing a use-after-free
+when xfrm6_fill_dst() later dereferences the stale dev pointer.
+
+  BUG: KASAN: slab-use-after-free in xfrm6_fill_dst+0x82c/0x860
+  (net/ipv6/xfrm6_policy.c:86 netdev_hold())
+  Read of size 8 at addr ffff8880142fe588 by task exploit/153
+  Call Trace:
+   xfrm6_fill_dst+0x82c/0x860
+   xfrm_resolve_and_create_bundle+0x21d4/0x2bd0
+   xfrm_lookup_with_ifid+0x485/0x1640
+   ip6_dst_lookup_flow+0x19b/0x1e0
+   udpv6_sendmsg+0x1443/0x2dd0
+
+Fix this by reading dst->dev via dst_dev_rcu() and keeping the RCU
+read-side critical section active until xfrm_fill_dst() has taken the
+required device references.
+
+Fixes: 25ee3286dcbc ("[IPSEC]: Merge common code into xfrm_bundle_create")
+Fixes: a0073fe18e71 ("xfrm: Add a state resolution packet queue")
+	Suggested-by: Steffen Klassert <steffen.klassert@secunet.com>
+	Reported-by: Xiang Mei (Microsoft) <xmei5@asu.edu>
+Link: https://lore.kernel.org/all/20260820200245.44312-1-blbllhy@gmail.com/
+	Cc: AutonomousCodeSecurity@microsoft.com
+Assisted-by: GitHub-Copilot:claude-opus-4.6
+	Signed-off-by: Cen Zhang (Microsoft Security FORGE Labs) <blbllhy@gmail.com>
+	Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+(cherry picked from commit 9fa903b24b1f46b4ff5443bcd4aca23e5c57f9c1)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ net/xfrm/xfrm_policy.c | 29 +++++++++++++++++++++++------
+ 1 file changed, 23 insertions(+), 6 deletions(-)
+
+diff --git a/net/xfrm/xfrm_policy.c b/net/xfrm/xfrm_policy.c
+index 261196a4a4bb..1caa740949b4 100644
+--- a/net/xfrm/xfrm_policy.c
++++ b/net/xfrm/xfrm_policy.c
+@@ -1729,9 +1729,14 @@ static struct dst_entry *xfrm_bundle_create(struct xfrm_policy *policy,
+ 	dst0->path = dst;
+ 
+ 	err = -ENODEV;
+-	dev = dst->dev;
+-	if (!dev)
++	rcu_read_lock();
++	dev = ACCESS_ONCE(dst->dev);
++	if (!dev) {
++		rcu_read_unlock();
+ 		goto free_dst;
++	}
++	dev_hold(dev);
++	rcu_read_unlock();
+ 
+ 	xfrm_init_path((struct xfrm_dst *)dst0, dst, nfheader_len);
+ 	xfrm_init_pmtu(dst_prev);
+@@ -1741,7 +1746,7 @@ static struct dst_entry *xfrm_bundle_create(struct xfrm_policy *policy,
+ 
+ 		err = xfrm_fill_dst(xdst, dev, fl);
+ 		if (err)
+-			goto free_dst;
++			goto put_dev;
+ 
+ 		dst_prev->header_len = header_len;
+ 		dst_prev->trailer_len = trailer_len;
+@@ -1749,12 +1754,16 @@ static struct dst_entry *xfrm_bundle_create(struct xfrm_policy *policy,
+ 		trailer_len -= xdst->u.dst.xfrm->props.trailer_len;
+ 	}
+ 
++	dev_put(dev);
+ out:
+ 	return dst0;
+ 
+ put_states:
+ 	for (; i < nx; i++)
+ 		xfrm_state_put(xfrm[i]);
++	goto free_dst;
++put_dev:
++	dev_put(dev);
+ free_dst:
+ 	if (dst0)
+ 		dst_free(dst0);
+@@ -1997,17 +2006,25 @@ static struct xfrm_dst *xfrm_create_dummy_bundle(struct net *net,
+ 	xfrm_init_path((struct xfrm_dst *)dst1, dst, 0);
+ 
+ 	err = -ENODEV;
+-	dev = dst->dev;
+-	if (!dev)
++	rcu_read_lock();
++	dev = ACCESS_ONCE(dst->dev);
++	if (!dev) {
++		rcu_read_unlock();
+ 		goto free_dst;
++	}
++	dev_hold(dev);
++	rcu_read_unlock();
+ 
+ 	err = xfrm_fill_dst(xdst, dev, fl);
+ 	if (err)
+-		goto free_dst;
++		goto put_dev;
+ 
++	dev_put(dev);
+ out:
+ 	return xdst;
+ 
++put_dev:
++	dev_put(dev);
+ free_dst:
+ 	dst_release(dst1);
+ 	xdst = ERR_PTR(err);
+-- 
+2.51.0
+

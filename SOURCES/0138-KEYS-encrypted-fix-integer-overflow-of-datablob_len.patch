@@ -1,0 +1,92 @@
+From bb937bd3cb8e6dc543036726829d1cc8a90a77cf Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Fri, 13 Nov 2026 12:25:20 -0500
+Subject: [PATCH] KEYS: encrypted: fix integer overflow of datablob_len
+
+jira VULN-219385
+cve CVE-2026-98222
+commit-author Cen Zhang <cenzhang@linux.microsoft.com>
+commit 8697c431e297eb0d0ab13dda6bc172b48a34f05c
+upstream-diff |
+    encrypted.c: check_add_overflow() calls replaced with explicit int
+    arithmetic and USHRT_MAX bounds checks. This tree's overflow.h has
+    only the pre-builtin fallback macros (COMPILER_HAS_GENERIC_BUILTIN_
+    OVERFLOW is never defined here); the fallback checks wraparound in
+    typeof(a) rather than the u16 destination and would warn on the
+    mixed operand types. add_key() payloads are bounded such that the
+    int sum cannot overflow (keyctl caps payloads at 1MB and the
+    encrypted-key datablob caps at 32767 bytes per component), so int is
+    safe; semantics match upstream (reject totals that do not fit u16).
+    kzalloc_flex() (upstream 6.13+) replaced with the equivalent
+    kzalloc(sizeof(*epayload) + payload_totallen) for the payload_data[0]
+    flexible member, and the overflow.h include dropped as unused.
+
+encrypted_key_alloc() stores datablob_len in a u16. It is computed from
+multiple string and payload lengths. If the result exceeds U16_MAX, the
+assignment truncates the allocation size. KASAN reports a 32760-byte
+slab-out-of-bounds write when __ekey_init() copies the master key
+description into the undersized buffer.
+
+The total payload length stored in key->datalen is also a u16. Use
+check_add_overflow() to reject values that do not fit either destination,
+and use kzalloc_flex() for the flexible-array allocation.
+
+Fixes: 7e70cb497850 ("keys: add new key-type encrypted")
+	Cc: stable@vger.kernel.org
+Assisted-by: GitHub-Copilot:claude-opus-4.6
+	Signed-off-by: Cen Zhang <cenzhang@linux.microsoft.com>
+	Signed-off-by: Francis Perron <francis@akrites.dev>
+	Reviewed-by: Jarkko Sakkinen <jarkko@kernel.org>
+	Tested-by: R Nageswara Sastry <rnsastry@linux.ibm.com>
+Link: https://lore.kernel.org/r/20260909153433.83117-1-cenzhang@linux.microsoft.com
+	Signed-off-by: Jarkko Sakkinen <jarkko@kernel.org>
+(cherry picked from commit 8697c431e297eb0d0ab13dda6bc172b48a34f05c)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ security/keys/encrypted-keys/encrypted.c | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/security/keys/encrypted-keys/encrypted.c b/security/keys/encrypted-keys/encrypted.c
+index 230984e523cd..9b3688f6f299 100644
+--- a/security/keys/encrypted-keys/encrypted.c
++++ b/security/keys/encrypted-keys/encrypted.c
+@@ -593,6 +593,7 @@ static struct encrypted_key_payload *encrypted_key_alloc(struct key *key,
+ {
+ 	struct encrypted_key_payload *epayload = NULL;
+ 	unsigned short datablob_len;
++	unsigned short payload_totallen;
+ 	unsigned short decrypted_datalen;
+ 	unsigned short payload_datalen;
+ 	unsigned int encrypted_datalen;
+@@ -627,16 +628,23 @@ static struct encrypted_key_payload *encrypted_key_alloc(struct key *key,
+ 
+ 	encrypted_datalen = roundup(decrypted_datalen, blksize);
+ 
+-	datablob_len = format_len + 1 + strlen(master_desc) + 1
++	ret = format_len + 1 + strlen(master_desc) + 1
+ 	    + strlen(datalen) + 1 + ivsize + 1 + encrypted_datalen;
++	if (ret > USHRT_MAX)
++		return ERR_PTR(-EINVAL);
++	datablob_len = ret;
++
++	ret = datablob_len + payload_datalen + HASH_SIZE + 1;
++	if (ret > USHRT_MAX)
++		return ERR_PTR(-EINVAL);
++	payload_totallen = ret;
+ 
+-	ret = key_payload_reserve(key, payload_datalen + datablob_len
+-				  + HASH_SIZE + 1);
++	ret = key_payload_reserve(key, payload_totallen);
+ 	if (ret < 0)
+ 		return ERR_PTR(ret);
+ 
+-	epayload = kzalloc(sizeof(*epayload) + payload_datalen +
+-			   datablob_len + HASH_SIZE + 1, GFP_KERNEL);
++	epayload = kzalloc(sizeof(*epayload) + payload_totallen,
++			   GFP_KERNEL);
+ 	if (!epayload)
+ 		return ERR_PTR(-ENOMEM);
+ 
+-- 
+2.51.0
+

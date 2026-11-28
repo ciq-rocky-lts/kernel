@@ -22,7 +22,7 @@ Summary: The Linux kernel
 %define pkgrelease 1160.119.1.el7
 
 #CIQ Versionsing for the kernel
-%define ciq_patch_version 22
+%define ciq_patch_version 23
 %define ciq_build_id 1
 %define ciq_patch_build_str .%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el7_9.ciqcbr
@@ -682,6 +682,29 @@ Patch1153: 0127-vhost-factor-out-setting-vring-addr-and-num.patch
 Patch1154: 0128-vhost-reset-the-vring-metadata-cache-on-vring-reconf.patch
 Patch1155: 0129-netfilter-nfnetlink_queue-unbreak-SCTP-traffic.patch
 Patch1156: 0130-ipv4-validate-checksum_start-before-completing-check.patch
+#CIQ Patch Version: 1160.119.1.el7_9.ciqcbr.23.1
+Patch1157: 0131-procfs-fix-missing-RCU-protection-when-reading-real_.patch
+Patch1158: 0132-dm-cache-policy-smq-fix-missing-locks-in-invalidatin.patch
+Patch1159: 0133-dm-cache-policy-smq-check-allocation-under-invalidat.patch
+Patch1160: 0134-netfilter-nfnetlink_cthelper-fix-OOB-read-in-nfnl_ct.patch
+Patch1161: 0135-Bluetooth-hci_event-fix-potential-UAF-in-SSP-passkey.patch
+Patch1162: 0136-net-lock-the-socket-in-sock_gettstamp.patch
+Patch1163: 0137-net-skbuff-propagate-shared-frag-marker-in-skb_zeroc.patch
+Patch1164: 0138-KEYS-encrypted-fix-integer-overflow-of-datablob_len.patch
+Patch1165: 0139-netfilter-nf_tables-fix-use-after-free-in-nf_tables_.patch
+Patch1166: 0140-assoc_array-Fix-shortcut-creation.patch
+Patch1167: 0141-assoc_array-don-t-lose-objects-when-a-shortcut-is-sp.patch
+Patch1168: 0142-assoc_array-don-t-lose-objects-when-a-root-shortcut-.patch
+Patch1169: 0143-assoc_array-don-t-chain-a-new-shortcut-onto-an-exist.patch
+Patch1170: 0144-assoc_array-keep-gc-s-cleanup-out-of-the-live-tree-o.patch
+Patch1171: 0145-nfsd-preflight-SEQUENCE-replies-before-accepting-a-s.patch
+Patch1172: 0146-bonding-alb-re-check-primary_is_promisc-under-RTNL-i.patch
+Patch1173: 0147-xfrm-hold-net_device-reference-under-RCU-in-bundle-c.patch
+Patch1174: 0148-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.patch
+Patch1175: 0149-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.patch
+Patch1176: 0150-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
+Patch1177: 0151-net-openvswitch-check-Ethernet-header-length-in-key_.patch
+Patch1178: 0152-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVRA}-root
 
@@ -1181,6 +1204,28 @@ ApplyOptionalPatch 0127-vhost-factor-out-setting-vring-addr-and-num.patch
 ApplyOptionalPatch 0128-vhost-reset-the-vring-metadata-cache-on-vring-reconf.patch
 ApplyOptionalPatch 0129-netfilter-nfnetlink_queue-unbreak-SCTP-traffic.patch
 ApplyOptionalPatch 0130-ipv4-validate-checksum_start-before-completing-check.patch
+ApplyOptionalPatch 0131-procfs-fix-missing-RCU-protection-when-reading-real_.patch
+ApplyOptionalPatch 0132-dm-cache-policy-smq-fix-missing-locks-in-invalidatin.patch
+ApplyOptionalPatch 0133-dm-cache-policy-smq-check-allocation-under-invalidat.patch
+ApplyOptionalPatch 0134-netfilter-nfnetlink_cthelper-fix-OOB-read-in-nfnl_ct.patch
+ApplyOptionalPatch 0135-Bluetooth-hci_event-fix-potential-UAF-in-SSP-passkey.patch
+ApplyOptionalPatch 0136-net-lock-the-socket-in-sock_gettstamp.patch
+ApplyOptionalPatch 0137-net-skbuff-propagate-shared-frag-marker-in-skb_zeroc.patch
+ApplyOptionalPatch 0138-KEYS-encrypted-fix-integer-overflow-of-datablob_len.patch
+ApplyOptionalPatch 0139-netfilter-nf_tables-fix-use-after-free-in-nf_tables_.patch
+ApplyOptionalPatch 0140-assoc_array-Fix-shortcut-creation.patch
+ApplyOptionalPatch 0141-assoc_array-don-t-lose-objects-when-a-shortcut-is-sp.patch
+ApplyOptionalPatch 0142-assoc_array-don-t-lose-objects-when-a-root-shortcut-.patch
+ApplyOptionalPatch 0143-assoc_array-don-t-chain-a-new-shortcut-onto-an-exist.patch
+ApplyOptionalPatch 0144-assoc_array-keep-gc-s-cleanup-out-of-the-live-tree-o.patch
+ApplyOptionalPatch 0145-nfsd-preflight-SEQUENCE-replies-before-accepting-a-s.patch
+ApplyOptionalPatch 0146-bonding-alb-re-check-primary_is_promisc-under-RTNL-i.patch
+ApplyOptionalPatch 0147-xfrm-hold-net_device-reference-under-RCU-in-bundle-c.patch
+ApplyOptionalPatch 0148-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.patch
+ApplyOptionalPatch 0149-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.patch
+ApplyOptionalPatch 0150-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
+ApplyOptionalPatch 0151-net-openvswitch-check-Ethernet-header-length-in-key_.patch
+ApplyOptionalPatch 0152-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
 
 # Any further pre-build tree manipulations happen here.
 
@@ -2184,6 +2229,30 @@ fi
 %kernel_variant_files %{with_kdump} kdump
 
 %changelog
+* Fri Nov 27 2026 Shreeya Patel <spatel@ciq.com> - 3.10.0-1160.119.1.el7_9.ciqcbr.23.1
+- netfilter: ipset: fix refcount race between list:set GC and swap (Brett Mastbergen) [ciqres] {CVE-2026-74748 CVE-2026-64189)}
+- net/openvswitch: check Ethernet header length in key_extract() (Brett Mastbergen) [ciqres] {CVE-2026-74701}
+- net/sched: cls_u32: validate offshift to prevent shift-out-of-bounds (Brett Mastbergen) [ciqres] {CVE-2026-74544}
+- xfrm: fix sk_dst_cache double-free in xfrm_user_policy() (Brett Mastbergen) [ciqres] {CVE-2026-64581}
+- xfrm6: clear dst.dev on error to avoid double netdev_put in xfrm6_fill_dst() (Brett Mastbergen) [ciqres] {CVE-2026-64580}
+- xfrm: hold net_device reference under RCU in bundle creation (Brett Mastbergen) [ciqres] {CVE-2026-98364}
+- bonding: alb: re-check primary_is_promisc under RTNL in bond_alb_monitor (Brett Mastbergen) [ciqres] {CVE-2026-74726}
+- nfsd: preflight SEQUENCE replies before accepting a slot (Shreeya Patel) [ciqres] {CVE-2026-99362}
+- assoc_array: keep gc's cleanup out of the live tree on allocation failure (Brett Mastbergen) [ciqres] {CVE-2026-99566}
+- assoc_array: don't chain a new shortcut onto an existing one (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- assoc_array: don't lose objects when a root shortcut is split at level 4 (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- assoc_array: don't lose objects when a shortcut is split on a word boundary (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- assoc_array: Fix shortcut creation (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- netfilter: nf_tables: fix use-after-free in nf_tables_addchain() (Jonathan Maple) [ciqres] {CVE-2026-23231}
+- KEYS: encrypted: fix integer overflow of datablob_len (Brett Mastbergen) [ciqres] {CVE-2026-98222}
+- net: skbuff: propagate shared-frag marker in skb_zerocopy() (Hailey Mothershead) [ciqres] {CVE-2026-99284}
+- net: lock the socket in sock_gettstamp() (Brett Mastbergen) [ciqres] {CVE-2026-98276}
+- Bluetooth: hci_event: fix potential UAF in SSP passkey handlers (CIQ Kernel Automation) [ciqres] {CVE-2026-46056}
+- netfilter: nfnetlink_cthelper: fix OOB read in nfnl_cthelper_dump_table() (CIQ Kernel Automation) [ciqres] {CVE-2026-43450}
+- dm cache policy smq: check allocation under invalidate lock (CIQ Kernel Automation) [ciqres] {CVE-2026-53265}
+- dm cache policy smq: fix missing locks in invalidating cache blocks (CIQ Kernel Automation) [ciqres] {CVE-2026-53062}
+- procfs: fix missing RCU protection when reading real_parent in do_task_stat() (CIQ Kernel Automation) [ciqres] {CVE-2026-46259}
+
 * Tue Oct 20 2026 Brett Mastbergen <bmastbergen@ciq.com> - 3.10.0-1160.119.1.el7_9.ciqcbr.22.1
 - ipv4: validate checksum_start before completing checksum (Brett Mastbergen) [ciqres] {CVE-2026-99999}
 - netfilter: nfnetlink_queue: unbreak SCTP traffic (Brett Mastbergen) [ciqres] {CVE-2026-99999}

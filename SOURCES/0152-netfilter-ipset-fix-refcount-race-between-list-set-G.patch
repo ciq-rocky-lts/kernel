@@ -1,0 +1,127 @@
+From d6a963f45e3e5cd66643dc587508cafa079ac249 Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Fri, 13 Nov 2026 13:20:30 -0500
+Subject: [PATCH] netfilter: ipset: fix refcount race between list:set GC and
+ swap
+
+jira VULN-205878
+cve CVE-2026-74748
+commit-author Xiang Mei (Microsoft) <xmei5@asu.edu>
+commit 0c88868271653537ed443272dd8e7d13634d214b
+upstream-diff |
+    ip_set_core.c: content identical to upstream 0c8886827165 (both
+    hunks applied manually; context differs slightly): __ip_set_put()
+    split into __ip_set_put_locked() (lockdep_assert_held, for callers
+    holding ip_set_ref_lock) plus a locking wrapper, and
+    __ip_set_put_byindex() takes ip_set_ref_lock across the set lookup
+    + refcount drop instead of only RCU - the RCU shape raced the
+    list:set GC/swap path. The ip_set_dereference() macro and comment
+    are taken verbatim from 8a02bdd50b2e (its macro/comment hunk
+    only, not ip_set_ref_netlink or the dump changes) so the macro
+    accepts the new ip_set_ref_lock-held context without a PROVE_RCU
+    splat in debug builds. The rest of that commit and its follow-up
+    7cd9103283b2 (CVE-2026-64189) are deliberately not backported:
+    64189's ip_set_dump_do() was factored out by 5038517119d5, which
+    this tree does not carry, and this tree's dump already reads the
+    array under write_lock_bh(&ip_set_ref_lock); shipped configs are
+    PREEMPT_VOLUNTARY (not CONFIG_PREEMPT=y), so the tree is not
+    exposed to 64189.
+
+__ip_set_put_byindex() resolved the index to a set pointer under RCU,
+then took ip_set_ref_lock in __ip_set_put() to decrement set->ref.
+ip_set_swap() holds that same lock while swapping both the ip_set_list
+slots and the two sets' ref counters, so it can interleave between the
+dereference and the lock acquisition, leaving the caller to decrement a
+set whose reference already moved to the other index and hit
+BUG_ON(set->ref == 0). list_set_gc() reaches this from timer softirq,
+which the nfnl mutex does not serialize against swap: an expiring
+list:set member calls list_set_del() -> ip_set_put_byindex() while
+IPSET_CMD_SWAP runs on the referenced sets.
+
+Resolve the index and decrement under ip_set_ref_lock, as ip_set_swap()
+already does, keeping the refcount tied to the index rather than to a
+stale set pointer.
+
+  kernel BUG at net/netfilter/ipset/ip_set_core.c:685!
+  Oops: invalid opcode: 0000 [#1] SMP KASAN NOPTI
+  RIP: 0010:ip_set_put_byindex (net/netfilter/ipset/ip_set_core.c:870)
+  Call Trace:
+   <IRQ>
+   list_set_del (net/netfilter/ipset/ip_set_list_set.c:159)
+   set_cleanup_entries (net/netfilter/ipset/ip_set_list_set.c:181)
+   list_set_gc (net/netfilter/ipset/ip_set_list_set.c:578)
+   call_timer_fn (kernel/time/timer.c:1748)
+   __run_timers (kernel/time/timer.c:1799 kernel/time/timer.c:2374)
+   run_timer_softirq (kernel/time/timer.c:2405)
+   </IRQ>
+  Kernel panic - not syncing: Fatal exception in interrupt
+
+Fixes: 9076aea76538 ("netfilter: ipset: Increase the number of maximal sets automatically")
+	Reported-by: AutonomousCodeSecurity@microsoft.com
+	Signed-off-by: Xiang Mei (Microsoft) <xmei5@asu.edu>
+	Acked-by: Jozsef Kadlecsik <kadlec@netfilter.org>
+	Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+(cherry picked from commit 0c88868271653537ed443272dd8e7d13634d214b)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ net/netfilter/ipset/ip_set_core.c | 25 +++++++++++++++++--------
+ 1 file changed, 17 insertions(+), 8 deletions(-)
+
+diff --git a/net/netfilter/ipset/ip_set_core.c b/net/netfilter/ipset/ip_set_core.c
+index e0bb8afc597f..3506a69b5729 100644
+--- a/net/netfilter/ipset/ip_set_core.c
++++ b/net/netfilter/ipset/ip_set_core.c
+@@ -55,9 +55,11 @@ MODULE_AUTHOR("Jozsef Kadlecsik <kadlec@blackhole.kfki.hu>");
+ MODULE_DESCRIPTION("core IP set support");
+ MODULE_ALIAS_NFNL_SUBSYS(NFNL_SUBSYS_IPSET);
+ 
+-/* When the nfnl mutex is held: */
++/* When the nfnl mutex or ip_set_ref_lock is held: */
+ #define ip_set_dereference(p)		\
+-	rcu_dereference_protected(p, lockdep_nfnl_is_held(NFNL_SUBSYS_IPSET))
++	rcu_dereference_protected(p,	\
++		lockdep_nfnl_is_held(NFNL_SUBSYS_IPSET) || \
++		lockdep_is_held(&ip_set_ref_lock))
+ #define ip_set(inst, id)		\
+ 	ip_set_dereference((inst)->ip_set_list)[id]
+ 
+@@ -515,11 +517,18 @@ __ip_set_get(struct ip_set *set)
+ }
+ 
+ static inline void
+-__ip_set_put(struct ip_set *set)
++__ip_set_put_locked(struct ip_set *set)
+ {
+-	write_lock_bh(&ip_set_ref_lock);
++	lockdep_assert_held(&ip_set_ref_lock);
+ 	BUG_ON(set->ref == 0);
+ 	set->ref--;
++}
++
++static inline void
++__ip_set_put(struct ip_set *set)
++{
++	write_lock_bh(&ip_set_ref_lock);
++	__ip_set_put_locked(set);
+ 	write_unlock_bh(&ip_set_ref_lock);
+ }
+ 
+@@ -675,11 +684,11 @@ __ip_set_put_byindex(struct ip_set_net *inst, ip_set_id_t index)
+ {
+ 	struct ip_set *set;
+ 
+-	rcu_read_lock();
+-	set = rcu_dereference(inst->ip_set_list)[index];
++	write_lock_bh(&ip_set_ref_lock);
++	set = ip_set(inst, index);
+ 	if (set)
+-		__ip_set_put(set);
+-	rcu_read_unlock();
++		__ip_set_put_locked(set);
++	write_unlock_bh(&ip_set_ref_lock);
+ }
+ 
+ void
+-- 
+2.51.0
+
