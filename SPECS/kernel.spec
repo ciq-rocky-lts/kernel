@@ -171,7 +171,7 @@ Summary: The Linux kernel
 # This is needed to do merge window version magic
 %define patchlevel 14
 
-%define ciq_patch_version 28
+%define ciq_patch_version 29
 %define ciq_build_id 1
 %define ciq_patch_build_str +%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el9_6_ciq
@@ -1456,6 +1456,51 @@ Patch1000444: 1444-workqueue-Add-pool_workqueue-to-pending_pwqs-list-wh.patch
 Patch1000445: 1445-net-lock-the-socket-in-sock_gettstamp.patch
 Patch1000446: 1446-tcp-Fix-potential-UAF-in-reqsk_timer_handler.patch
 Patch1000447: 1447-inet-reject-unhashed-sockets-during-established-look.patch
+#CIQ Patch Version: 570.60.1+29.1.el9_6_ciq
+Patch1000448: 1448-drm-amdkfd-Fix-out-of-bounds-write-in-kfd_event_page.patch
+Patch1000449: 1449-procfs-fix-missing-RCU-protection-when-reading-real_.patch
+Patch1000450: 1450-drm-amdkfd-Fix-watch_id-bounds-checking-in-debug-add.patch
+Patch1000451: 1451-nvmet-tcp-check-INIT_FAILED-before-nvmet_req_uninit-.patch
+Patch1000452: 1452-drm-amdgpu-zero-initialize-GART-table-on-allocation.patch
+Patch1000453: 1453-drm-amd-display-Validate-payload-length-and-link_ind.patch
+Patch1000454: 1454-scsi-scsi_transport_fc-Widen-FPIN-pname-walker-count.patch
+Patch1000455: 1455-drm-i915-Fix-potential-UAF-in-TTM-object-purge.patch
+Patch1000456: 1456-KEYS-encrypted-fix-integer-overflow-of-datablob_len.patch
+Patch1000457: 1457-netfilter-bridge-fix-stale-prevhdr-pointer-in-br_ip6.patch
+Patch1000458: 1458-rhashtable-clear-stale-iter-p-on-table-restart.patch
+Patch1000459: 1459-tunnels-load-network-headers-after-skb_cow-in-iptunn.patch
+Patch1000460: 1460-tunnels-do-not-assume-transport-header-in-iptunnel_p.patch
+Patch1000461: 1461-Bluetooth-RFCOMM-validate-skb-length-in-MCC-handlers.patch
+Patch1000462: 1462-drm-amd-display-Clamp-VBIOS-HDMI-retimer-register-co.patch
+Patch1000463: 1463-drm-amd-display-Use-krealloc_array-in-dal_vector_res.patch
+Patch1000464: 1464-drm-amdkfd-Fix-buffer-overflow-in-SDMA-queue-checkpo.patch
+Patch1000465: 1465-netfilter-nf_conntrack-use-get_unaligned_be32-in-tcp.patch
+Patch1000466: 1466-nvmet-rdma-handle-inline-data-with-a-nonzero-offset.patch
+Patch1000467: 1467-nvmet-rdma-fix-out-of-bounds-write-in-nvmet_rdma_map.patch
+Patch1000468: 1468-drm-i915-gem-Fix-phys-BO-pread-pwrite-with-offset.patch
+Patch1000469: 1469-net-ip_gre-require-CAP_NET_ADMIN-in-the-device-netns.patch
+Patch1000470: 1470-assoc_array-don-t-lose-objects-when-a-shortcut-is-sp.patch
+Patch1000471: 1471-assoc_array-don-t-lose-objects-when-a-root-shortcut-.patch
+Patch1000472: 1472-assoc_array-don-t-chain-a-new-shortcut-onto-an-exist.patch
+Patch1000473: 1473-assoc_array-keep-gc-s-cleanup-out-of-the-live-tree-o.patch
+Patch1000474: 1474-nfsd-preflight-SEQUENCE-replies-before-accepting-a-s.patch
+Patch1000475: 1475-net-iucv-fix-use-after-free-of-a-severed-iucv_path.patch
+Patch1000476: 1476-netfilter-nf_conntrack_sip-widen-NAT-rewrite-delta-t.patch
+Patch1000477: 1477-vxlan-require-CAP_NET_ADMIN-in-the-device-netns-for-.patch
+Patch1000478: 1478-ipvs-do-not-propagate-one-packet-flag-to-synced-conn.patch
+Patch1000479: 1479-libceph-Reject-monmaps-advertising-zero-monitors.patch
+Patch1000480: 1480-libceph-refresh-auth-authorizer_buf-_len-after-autho.patch
+Patch1000481: 1481-libceph-guard-missing-CRUSH-type-name-lookup.patch
+Patch1000482: 1482-Bluetooth-mgmt-fix-UAF-in-pair-command-cancellation.patch
+Patch1000483: 1483-xfrm-hold-net_device-reference-under-RCU-in-bundle-c.patch
+Patch1000484: 1484-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.patch
+Patch1000485: 1485-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.patch
+Patch1000486: 1486-rds-tcp-unregister-sysctl-before-tearing-down-listen.patch
+Patch1000487: 1487-tipc-fix-u16-MTU-truncation-in-media-and-bearer-MTU-.patch
+Patch1000488: 1488-net-openvswitch-check-Ethernet-header-length-in-key_.patch
+Patch1000489: 1489-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
+Patch1000490: 1490-xsk-require-at-least-16-bytes-of-TX-metadata.patch
+Patch1000491: 1491-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
 
 # END OF PATCH DEFINITIONS
 
@@ -2665,6 +2710,50 @@ ApplyOptionalPatch 1444-workqueue-Add-pool_workqueue-to-pending_pwqs-list-wh.pat
 ApplyOptionalPatch 1445-net-lock-the-socket-in-sock_gettstamp.patch
 ApplyOptionalPatch 1446-tcp-Fix-potential-UAF-in-reqsk_timer_handler.patch
 ApplyOptionalPatch 1447-inet-reject-unhashed-sockets-during-established-look.patch
+ApplyOptionalPatch 1448-drm-amdkfd-Fix-out-of-bounds-write-in-kfd_event_page.patch
+ApplyOptionalPatch 1449-procfs-fix-missing-RCU-protection-when-reading-real_.patch
+ApplyOptionalPatch 1450-drm-amdkfd-Fix-watch_id-bounds-checking-in-debug-add.patch
+ApplyOptionalPatch 1451-nvmet-tcp-check-INIT_FAILED-before-nvmet_req_uninit-.patch
+ApplyOptionalPatch 1452-drm-amdgpu-zero-initialize-GART-table-on-allocation.patch
+ApplyOptionalPatch 1453-drm-amd-display-Validate-payload-length-and-link_ind.patch
+ApplyOptionalPatch 1454-scsi-scsi_transport_fc-Widen-FPIN-pname-walker-count.patch
+ApplyOptionalPatch 1455-drm-i915-Fix-potential-UAF-in-TTM-object-purge.patch
+ApplyOptionalPatch 1456-KEYS-encrypted-fix-integer-overflow-of-datablob_len.patch
+ApplyOptionalPatch 1457-netfilter-bridge-fix-stale-prevhdr-pointer-in-br_ip6.patch
+ApplyOptionalPatch 1458-rhashtable-clear-stale-iter-p-on-table-restart.patch
+ApplyOptionalPatch 1459-tunnels-load-network-headers-after-skb_cow-in-iptunn.patch
+ApplyOptionalPatch 1460-tunnels-do-not-assume-transport-header-in-iptunnel_p.patch
+ApplyOptionalPatch 1461-Bluetooth-RFCOMM-validate-skb-length-in-MCC-handlers.patch
+ApplyOptionalPatch 1462-drm-amd-display-Clamp-VBIOS-HDMI-retimer-register-co.patch
+ApplyOptionalPatch 1463-drm-amd-display-Use-krealloc_array-in-dal_vector_res.patch
+ApplyOptionalPatch 1464-drm-amdkfd-Fix-buffer-overflow-in-SDMA-queue-checkpo.patch
+ApplyOptionalPatch 1465-netfilter-nf_conntrack-use-get_unaligned_be32-in-tcp.patch
+ApplyOptionalPatch 1466-nvmet-rdma-handle-inline-data-with-a-nonzero-offset.patch
+ApplyOptionalPatch 1467-nvmet-rdma-fix-out-of-bounds-write-in-nvmet_rdma_map.patch
+ApplyOptionalPatch 1468-drm-i915-gem-Fix-phys-BO-pread-pwrite-with-offset.patch
+ApplyOptionalPatch 1469-net-ip_gre-require-CAP_NET_ADMIN-in-the-device-netns.patch
+ApplyOptionalPatch 1470-assoc_array-don-t-lose-objects-when-a-shortcut-is-sp.patch
+ApplyOptionalPatch 1471-assoc_array-don-t-lose-objects-when-a-root-shortcut-.patch
+ApplyOptionalPatch 1472-assoc_array-don-t-chain-a-new-shortcut-onto-an-exist.patch
+ApplyOptionalPatch 1473-assoc_array-keep-gc-s-cleanup-out-of-the-live-tree-o.patch
+ApplyOptionalPatch 1474-nfsd-preflight-SEQUENCE-replies-before-accepting-a-s.patch
+ApplyOptionalPatch 1475-net-iucv-fix-use-after-free-of-a-severed-iucv_path.patch
+ApplyOptionalPatch 1476-netfilter-nf_conntrack_sip-widen-NAT-rewrite-delta-t.patch
+ApplyOptionalPatch 1477-vxlan-require-CAP_NET_ADMIN-in-the-device-netns-for-.patch
+ApplyOptionalPatch 1478-ipvs-do-not-propagate-one-packet-flag-to-synced-conn.patch
+ApplyOptionalPatch 1479-libceph-Reject-monmaps-advertising-zero-monitors.patch
+ApplyOptionalPatch 1480-libceph-refresh-auth-authorizer_buf-_len-after-autho.patch
+ApplyOptionalPatch 1481-libceph-guard-missing-CRUSH-type-name-lookup.patch
+ApplyOptionalPatch 1482-Bluetooth-mgmt-fix-UAF-in-pair-command-cancellation.patch
+ApplyOptionalPatch 1483-xfrm-hold-net_device-reference-under-RCU-in-bundle-c.patch
+ApplyOptionalPatch 1484-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.patch
+ApplyOptionalPatch 1485-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.patch
+ApplyOptionalPatch 1486-rds-tcp-unregister-sysctl-before-tearing-down-listen.patch
+ApplyOptionalPatch 1487-tipc-fix-u16-MTU-truncation-in-media-and-bearer-MTU-.patch
+ApplyOptionalPatch 1488-net-openvswitch-check-Ethernet-header-length-in-key_.patch
+ApplyOptionalPatch 1489-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
+ApplyOptionalPatch 1490-xsk-require-at-least-16-bytes-of-TX-metadata.patch
+ApplyOptionalPatch 1491-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
 
 # END OF PATCH APPLICATIONS
 
@@ -4781,6 +4870,52 @@ fi
 #
 #
 %changelog
+* Mon Nov 30 2026 Hailey Mothershead <hmothershead@ciq.com> - 5.14.0-570.60.1+29.1.el9_6_ciq
+- net/sched: cls_u32: validate offshift to prevent shift-out-of-bounds (Brett Mastbergen) [ciqres] {CVE-2026-74544}
+- xsk: require at least 16 bytes of TX metadata (Brett Mastbergen) [ciqres] {CVE-2026-74710}
+- netfilter: ipset: fix refcount race between list:set GC and swap (Brett Mastbergen) [ciqres] {CVE-2026-74748}
+- net/openvswitch: check Ethernet header length in key_extract() (Brett Mastbergen) [ciqres] {CVE-2026-74701}
+- tipc: fix u16 MTU truncation in media and bearer MTU validation (Brett Mastbergen) [ciqres] {CVE-2026-68297}
+- rds: tcp: unregister sysctl before tearing down listen socket (Brett Mastbergen) [ciqres] {CVE-2026-68290}
+- xfrm: fix sk_dst_cache double-free in xfrm_user_policy() (Brett Mastbergen) [ciqres] {CVE-2026-64581}
+- xfrm6: clear dst.dev on error to avoid double netdev_put in xfrm6_fill_dst() (Brett Mastbergen) [ciqres] {CVE-2026-64580}
+- xfrm: hold net_device reference under RCU in bundle creation (Brett Mastbergen) [ciqres] {CVE-2026-98364}
+- Bluetooth: mgmt: fix UAF in pair command cancellation (CIQ Kernel Automation) [ciqres] {CVE-2026-74510}
+- libceph: guard missing CRUSH type name lookup (CIQ Kernel Automation) [ciqres] {CVE-2026-68157}
+- libceph: refresh auth->authorizer_buf{,_len} after authorizer update (CIQ Kernel Automation) [ciqres] {CVE-2026-68156}
+- libceph: Reject monmaps advertising zero monitors (CIQ Kernel Automation) [ciqres] {CVE-2026-68155}
+- ipvs: do not propagate one-packet flag to synced conns (CIQ Kernel Automation) [ciqres] {CVE-2026-80714}
+- vxlan: require CAP_NET_ADMIN in the device netns for changelink (CIQ Kernel Automation) [ciqres] {CVE-2026-68432}
+- netfilter: nf_conntrack_sip: widen NAT rewrite delta to s32 in sip_help_tcp() (CIQ Kernel Automation) [ciqres] {CVE-2026-74569}
+- net/iucv: fix use-after-free of a severed iucv_path (CIQ Kernel Automation) [ciqres] {CVE-2026-68140}
+- nfsd: preflight SEQUENCE replies before accepting a slot (Shreeya Patel) [ciqres] {CVE-2026-99362}
+- assoc_array: keep gc's cleanup out of the live tree on allocation failure (Brett Mastbergen) [ciqres] {CVE-2026-99566}
+- assoc_array: don't chain a new shortcut onto an existing one (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- assoc_array: don't lose objects when a root shortcut is split at level 4 (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- assoc_array: don't lose objects when a shortcut is split on a word boundary (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- net: ip_gre: require CAP_NET_ADMIN in the device netns for changelink (CIQ Kernel Automation) [ciqres] {CVE-2026-63829}
+- drm/i915/gem: Fix phys BO pread/pwrite with offset (CIQ Kernel Automation) [ciqres] {CVE-2026-53356}
+- nvmet-rdma: fix out-of-bounds write in nvmet_rdma_map_sgl_inline() (CIQ Kernel Automation) [ciqres] {CVE-2026-72129}
+- nvmet-rdma: handle inline data with a nonzero offset (CIQ Kernel Automation) [ciqres] {CVE-2026-72129}
+- netfilter: nf_conntrack: use get_unaligned_be32() in tcp_sack() (CIQ Kernel Automation) [ciqres] {CVE-2026-97417}
+- drm/amdkfd: Fix buffer overflow in SDMA queue checkpoint/restore on GFX11 (CIQ Kernel Automation) [ciqres] {CVE-2026-53143}
+- drm/amd/display: Use krealloc_array() in dal_vector_reserve() (CIQ Kernel Automation) [ciqres] {CVE-2026-53329}
+- drm/amd/display: Clamp VBIOS HDMI retimer register count to array size (CIQ Kernel Automation) [ciqres] {CVE-2026-53136}
+- Bluetooth: RFCOMM: validate skb length in MCC handlers (CIQ Kernel Automation) [ciqres] {CVE-2026-53254}
+- tunnels: do not assume transport header in iptunnel_pmtud_check_icmp() (Jori Koolstra) [ciqres] {CVE-2026-63992}
+- tunnels: load network headers after skb_cow() in iptunnel_pmtud_build_icmp[v6]() (Jori Koolstra) [ciqres] {CVE-2026-63994}
+- rhashtable: clear stale iter->p on table restart (Brett Mastbergen) [ciqres] {CVE-2026-64563}
+- netfilter: bridge: fix stale prevhdr pointer in br_ip6_fragment() (Brett Mastbergen) [ciqres] {CVE-2026-64554}
+- KEYS: encrypted: fix integer overflow of datablob_len (Brett Mastbergen) [ciqres] {CVE-2026-98222}
+- drm/i915: Fix potential UAF in TTM object purge (CIQ Kernel Automation) [ciqres] {CVE-2026-63884}
+- scsi: scsi_transport_fc: Widen FPIN pname walker counter to u32 (CIQ Kernel Automation) [ciqres] {CVE-2026-63889}
+- drm/amd/display: Validate payload length and link_index in dc_process_dmub_aux_transfer_async (CIQ Kernel Automation) [ciqres] {CVE-2026-64219}
+- drm/amdgpu: zero-initialize GART table on allocation (CIQ Kernel Automation) [ciqres] {CVE-2026-53374}
+- nvmet-tcp: check INIT_FAILED before nvmet_req_uninit in digest error path (CIQ Kernel Automation) [ciqres] {CVE-2026-64534}
+- drm/amdkfd: Fix watch_id bounds checking in debug address watch v2 (CIQ Kernel Automation) [ciqres] {CVE-2026-45878}
+- procfs: fix missing RCU protection when reading real_parent in do_task_stat() (CIQ Kernel Automation) [ciqres] {CVE-2026-46259}
+- drm/amdkfd: Fix out-of-bounds write in kfd_event_page_set() (CIQ Kernel Automation) [ciqres] {CVE-2026-43206}
+
 * Thu Nov 12 2026 Jonathan Maple <jmaple@ciq.com> - 5.14.0-570.60.1+28.1.el9_6_ciq
 - inet: reject unhashed sockets during established lookups (Jonathan Maple) [ciqres] {CVE-2026-99288}
 - tcp: Fix potential UAF in reqsk_timer_handler(). (Shreeya Patel) [ciqres] {CVE-2026-99270}
