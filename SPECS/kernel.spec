@@ -45,7 +45,7 @@
 %define pkgrelease 372.32.1.el8_6
 
 # CIQ Versioning for the kernel
-%define ciq_patch_version 41
+%define ciq_patch_version 42
 %define ciq_build_id 1
 %define ciq_patch_build_str +%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el8_6_ciq
@@ -1283,6 +1283,34 @@ Patch0689: 0534-nvme-tcp-fix-host-memory-disclosure-on-R2T-for-a-rea.patch
 Patch0690: 0535-RDMA-rxe-Fix-a-use-after-free-problem-in-rxe_mmap.patch
 Patch0691: 0536-net-lock-the-socket-in-sock_gettstamp.patch
 Patch0692: 0537-inet-reject-unhashed-sockets-during-established-look.patch
+#CIQ Patch Version: 372.32.1+42.1.el8_6_ciq
+Patch0693: 0538-KEYS-encrypted-fix-integer-overflow-of-datablob_len.patch
+Patch0694: 0539-rhashtable-clear-stale-iter-p-on-table-restart.patch
+Patch0695: 0540-net-sched-act_ct-fix-skb-leak-and-crash-on-ooo-frags.patch
+Patch0696: 0541-net-Make-consumed-action-consistent-in-sch_handle_eg.patch
+Patch0697: 0542-net-sched-cls_api-Handle-TC_ACT_CONSUMED-in-tcf_qeve.patch
+Patch0698: 0543-net-sched-act_ct-fix-sk_buff-leak-when-the-header-ch.patch
+Patch0699: 0544-net-sched-Only-allow-act_ct-to-bind-to-clsact-ingres.patch
+Patch0700: 0545-assoc_array-don-t-lose-objects-when-a-shortcut-is-sp.patch
+Patch0701: 0546-assoc_array-don-t-lose-objects-when-a-root-shortcut-.patch
+Patch0702: 0547-assoc_array-don-t-chain-a-new-shortcut-onto-an-exist.patch
+Patch0703: 0548-assoc_array-keep-gc-s-cleanup-out-of-the-live-tree-o.patch
+Patch0704: 0549-nfsd-preflight-SEQUENCE-replies-before-accepting-a-s.patch
+Patch0705: 0550-drm-amdkfd-Fix-out-of-bounds-write-in-kfd_event_page.patch
+Patch0706: 0551-drm-amd-display-Validate-payload-length-and-link_ind.patch
+Patch0707: 0552-tunnels-load-network-headers-after-skb_cow-in-iptunn.patch
+Patch0708: 0553-tunnels-do-not-assume-transport-header-in-iptunnel_p.patch
+Patch0709: 0554-drm-amd-display-Clamp-VBIOS-HDMI-retimer-register-co.patch
+Patch0710: 0555-drm-amd-display-Use-krealloc_array-in-dal_vector_res.patch
+Patch0711: 0556-netfilter-nf_conntrack-use-get_unaligned_be32-in-tcp.patch
+Patch0712: 0557-net-iucv-fix-use-after-free-of-a-severed-iucv_path.patch
+Patch0713: 0558-xfrm-hold-net_device-reference-under-RCU-in-bundle-c.patch
+Patch0714: 0559-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.patch
+Patch0715: 0560-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.patch
+Patch0716: 0561-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
+Patch0717: 0562-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
+Patch0718: 0563-net-openvswitch-check-Ethernet-header-length-in-key_.patch
+Patch0719: 0564-tipc-fix-u16-MTU-truncation-in-media-and-bearer-MTU-.patch
 
 # END OF PATCH DEFINITIONS
 
@@ -2542,6 +2570,33 @@ ApplyOptionalPatch 0534-nvme-tcp-fix-host-memory-disclosure-on-R2T-for-a-rea.pat
 ApplyOptionalPatch 0535-RDMA-rxe-Fix-a-use-after-free-problem-in-rxe_mmap.patch
 ApplyOptionalPatch 0536-net-lock-the-socket-in-sock_gettstamp.patch
 ApplyOptionalPatch 0537-inet-reject-unhashed-sockets-during-established-look.patch
+ApplyOptionalPatch 0538-KEYS-encrypted-fix-integer-overflow-of-datablob_len.patch
+ApplyOptionalPatch 0539-rhashtable-clear-stale-iter-p-on-table-restart.patch
+ApplyOptionalPatch 0540-net-sched-act_ct-fix-skb-leak-and-crash-on-ooo-frags.patch
+ApplyOptionalPatch 0541-net-Make-consumed-action-consistent-in-sch_handle_eg.patch
+ApplyOptionalPatch 0542-net-sched-cls_api-Handle-TC_ACT_CONSUMED-in-tcf_qeve.patch
+ApplyOptionalPatch 0543-net-sched-act_ct-fix-sk_buff-leak-when-the-header-ch.patch
+ApplyOptionalPatch 0544-net-sched-Only-allow-act_ct-to-bind-to-clsact-ingres.patch
+ApplyOptionalPatch 0545-assoc_array-don-t-lose-objects-when-a-shortcut-is-sp.patch
+ApplyOptionalPatch 0546-assoc_array-don-t-lose-objects-when-a-root-shortcut-.patch
+ApplyOptionalPatch 0547-assoc_array-don-t-chain-a-new-shortcut-onto-an-exist.patch
+ApplyOptionalPatch 0548-assoc_array-keep-gc-s-cleanup-out-of-the-live-tree-o.patch
+ApplyOptionalPatch 0549-nfsd-preflight-SEQUENCE-replies-before-accepting-a-s.patch
+ApplyOptionalPatch 0550-drm-amdkfd-Fix-out-of-bounds-write-in-kfd_event_page.patch
+ApplyOptionalPatch 0551-drm-amd-display-Validate-payload-length-and-link_ind.patch
+ApplyOptionalPatch 0552-tunnels-load-network-headers-after-skb_cow-in-iptunn.patch
+ApplyOptionalPatch 0553-tunnels-do-not-assume-transport-header-in-iptunnel_p.patch
+ApplyOptionalPatch 0554-drm-amd-display-Clamp-VBIOS-HDMI-retimer-register-co.patch
+ApplyOptionalPatch 0555-drm-amd-display-Use-krealloc_array-in-dal_vector_res.patch
+ApplyOptionalPatch 0556-netfilter-nf_conntrack-use-get_unaligned_be32-in-tcp.patch
+ApplyOptionalPatch 0557-net-iucv-fix-use-after-free-of-a-severed-iucv_path.patch
+ApplyOptionalPatch 0558-xfrm-hold-net_device-reference-under-RCU-in-bundle-c.patch
+ApplyOptionalPatch 0559-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.patch
+ApplyOptionalPatch 0560-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.patch
+ApplyOptionalPatch 0561-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
+ApplyOptionalPatch 0562-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
+ApplyOptionalPatch 0563-net-openvswitch-check-Ethernet-header-length-in-key_.patch
+ApplyOptionalPatch 0564-tipc-fix-u16-MTU-truncation-in-media-and-bearer-MTU-.patch
 
 
 # CIQ LTS patches:
@@ -4101,6 +4156,35 @@ fi
 #
 #
 %changelog
+* Tue Dec 01 2026 Hailey Mothershead <hmothershead@ciq.com> - 4.18.0-372.32.1+42.1.el8_6_ciq
+- tipc: fix u16 MTU truncation in media and bearer MTU validation (Brett Mastbergen) [ciqres] {CVE-2026-68297}
+- net/openvswitch: check Ethernet header length in key_extract() (Brett Mastbergen) [ciqres] {CVE-2026-74701}
+- net/sched: cls_u32: validate offshift to prevent shift-out-of-bounds (Brett Mastbergen) [ciqres] {CVE-2026-74544}
+- netfilter: ipset: fix refcount race between list:set GC and swap (Brett Mastbergen) [ciqres] {CVE-2026-74748}
+- xfrm: fix sk_dst_cache double-free in xfrm_user_policy() (Brett Mastbergen) [ciqres] {CVE-2026-64581}
+- xfrm6: clear dst.dev on error to avoid double netdev_put in xfrm6_fill_dst() (Brett Mastbergen) [ciqres] {CVE-2026-64580}
+- xfrm: hold net_device reference under RCU in bundle creation (Brett Mastbergen) [ciqres] {CVE-2026-98364}
+- net/iucv: fix use-after-free of a severed iucv_path (CIQ Kernel Automation) [ciqres] {CVE-2026-68140}
+- netfilter: nf_conntrack: use get_unaligned_be32() in tcp_sack() (CIQ Kernel Automation) [ciqres] {CVE-2026-97417}
+- drm/amd/display: Use krealloc_array() in dal_vector_reserve() (CIQ Kernel Automation) [ciqres] {CVE-2026-53329}
+- drm/amd/display: Clamp VBIOS HDMI retimer register count to array size (CIQ Kernel Automation) [ciqres] {CVE-2026-53136}
+- tunnels: do not assume transport header in iptunnel_pmtud_check_icmp() (CIQ Kernel Automation) [ciqres] {CVE-2026-63992}
+- tunnels: load network headers after skb_cow() in iptunnel_pmtud_build_icmp[v6]() (CIQ Kernel Automation) [ciqres] {CVE-2026-63994}
+- drm/amd/display: Validate payload length and link_index in dc_process_dmub_aux_transfer_async (CIQ Kernel Automation) [ciqres] {CVE-2026-64219}
+- drm/amdkfd: Fix out-of-bounds write in kfd_event_page_set() (CIQ Kernel Automation) [ciqres] {CVE-2026-43206}
+- nfsd: preflight SEQUENCE replies before accepting a slot (Shreeya Patel) [ciqres] {CVE-2026-99362}
+- assoc_array: keep gc's cleanup out of the live tree on allocation failure (Brett Mastbergen) [ciqres] {CVE-2026-99566}
+- assoc_array: don't chain a new shortcut onto an existing one (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- assoc_array: don't lose objects when a root shortcut is split at level 4 (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- assoc_array: don't lose objects when a shortcut is split on a word boundary (Brett Mastbergen) [ciqres] {CVE-2026-99567}
+- net/sched: Only allow act_ct to bind to clsact/ingress qdiscs and shared blocks (Jori Koolstra) [ciqres] {CVE-2026-23270}
+- net/sched: act_ct: fix sk_buff leak when the header checks reject a packet (Jori Koolstra) [ciqres] {CVE-2026-74621}
+- net/sched: cls_api: Handle TC_ACT_CONSUMED in tcf_qevent_handle (Jori Koolstra) [ciqres] {CVE-2026-64530}
+- net: Make consumed action consistent in sch_handle_egress (Jori Koolstra) [ciqres] {CVE-2023-52610}
+- net/sched: act_ct: fix skb leak and crash on ooo frags (Jori Koolstra) [ciqres] {CVE-2023-52610}
+- rhashtable: clear stale iter->p on table restart (Brett Mastbergen) [ciqres] {CVE-2026-64563}
+- KEYS: encrypted: fix integer overflow of datablob_len (Brett Mastbergen) [ciqres] {CVE-2026-98222}
+
 * Thu Nov 12 2026 Jonathan Maple <jmaple@ciq.com> - 4.18.0-372.32.1+41.1.el8_6_ciq
 - inet: reject unhashed sockets during established lookups (Jonathan Maple) [ciqres] {CVE-2026-99288}
 - net: lock the socket in sock_gettstamp() (Brett Mastbergen) [ciqres] {CVE-2026-98276}

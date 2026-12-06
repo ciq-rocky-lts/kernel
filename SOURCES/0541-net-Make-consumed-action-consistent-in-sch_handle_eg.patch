@@ -1,0 +1,57 @@
+From d036ad6351d2316fab67b6ec725b272369a58f21 Mon Sep 17 00:00:00 2001
+From: Jori Koolstra <jkoolstra@xs4all.nl>
+Date: Fri, 30 Oct 2026 10:11:08 -0400
+Subject: [PATCH] net: Make consumed action consistent in sch_handle_egress
+
+jira VULN-632
+cve-pre CVE-2023-52610
+commit-author Daniel Borkmann <daniel@iogearbox.net>
+commit 3a1e2f43985af0dea5750c6436f8cb979780c084
+upstream-diff | Fixes 3f14b377d01d8357eba032b4cabc8c1149b458b6
+    ("net/sched: act_ct: fix skb leak and crash on ooo frags") which
+    lets tcf_ct_act() return TC_ACT_CONSUMED on the
+    tcf_ct_handle_fragments() error path. It seems that sch_handle_egress()
+    can invoke tcf_ct_act(), so it should be able to deal with this.
+
+While looking at TC_ACT_* handling, the TC_ACT_CONSUMED is only handled in
+sch_handle_ingress but not sch_handle_egress. This was added via cd11b164073b
+("net/tc: introduce TC_ACT_REINSERT.") and e5cf1baf92cb ("act_mirred: use
+TC_ACT_REINSERT when possible") and later got renamed into TC_ACT_CONSUMED
+via 720f22fed81b ("net: sched: refactor reinsert action").
+
+The initial work was targeted for ovs back then and only needed on ingress,
+and the mirred action module also restricts it to only that. However, given
+it's an API contract it would still make sense to make this consistent to
+sch_handle_ingress and handle it on egress side in the same way, that is,
+setting return code to "success" and returning NULL back to the caller as
+otherwise an action module sitting on egress returning TC_ACT_CONSUMED could
+lead to an UAF when untreated.
+
+	Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
+	Reviewed-by: Simon Horman <horms@kernel.org>
+	Signed-off-by: David S. Miller <davem@davemloft.net>
+(cherry picked from commit 3a1e2f43985af0dea5750c6436f8cb979780c084)
+Signed-off-by: Jori Koolstra <jkoolstra@xs4all.nl>
+---
+ net/core/dev.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/net/core/dev.c b/net/core/dev.c
+index 5dba3c848be3..100e82c49116 100644
+--- a/net/core/dev.c
++++ b/net/core/dev.c
+@@ -3911,8 +3911,10 @@ sch_handle_egress(struct sk_buff *skb, int *ret, struct net_device *dev)
+ 	case TC_ACT_STOLEN:
+ 	case TC_ACT_QUEUED:
+ 	case TC_ACT_TRAP:
+-		*ret = NET_XMIT_SUCCESS;
+ 		consume_skb(skb);
++		fallthrough;
++	case TC_ACT_CONSUMED:
++		*ret = NET_XMIT_SUCCESS;
+ 		return NULL;
+ 	case TC_ACT_REDIRECT:
+ 		/* No need to push/pop skb's mac_header here on egress! */
+-- 
+2.52.0
+

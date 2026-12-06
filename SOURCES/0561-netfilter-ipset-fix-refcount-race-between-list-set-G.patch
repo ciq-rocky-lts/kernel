@@ -1,0 +1,106 @@
+From 4ac06dd98667a46f24a1aef6c3b90c0c6868e55c Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Fri, 13 Nov 2026 13:22:44 -0500
+Subject: [PATCH] netfilter: ipset: fix refcount race between list:set GC and
+ swap
+
+jira VULN-205880
+cve CVE-2026-74748
+commit-author Xiang Mei (Microsoft) <xmei5@asu.edu>
+commit 0c88868271653537ed443272dd8e7d13634d214b
+upstream-diff |
+    ip_set_core.c: content identical to upstream (both hunks applied
+    manually because the surrounding context differs slightly): the
+    __ip_set_put() refcount drop is split into __ip_set_put_locked()
+    (lockdep_assert_held, for callers holding ip_set_ref_lock) and a
+    locking wrapper, and __ip_set_put_byindex() now takes
+    ip_set_ref_lock across the set lookup + refcount drop instead of
+    only RCU - the RCU shape raced the list:set GC/swap path, which
+    swaps the set behind the index between the dereference and the put.
+    This tree has both lockdep_assert_held and the ip_set(inst, id)
+    helper used by the upstream fix.
+
+__ip_set_put_byindex() resolved the index to a set pointer under RCU,
+then took ip_set_ref_lock in __ip_set_put() to decrement set->ref.
+ip_set_swap() holds that same lock while swapping both the ip_set_list
+slots and the two sets' ref counters, so it can interleave between the
+dereference and the lock acquisition, leaving the caller to decrement a
+set whose reference already moved to the other index and hit
+BUG_ON(set->ref == 0). list_set_gc() reaches this from timer softirq,
+which the nfnl mutex does not serialize against swap: an expiring
+list:set member calls list_set_del() -> ip_set_put_byindex() while
+IPSET_CMD_SWAP runs on the referenced sets.
+
+Resolve the index and decrement under ip_set_ref_lock, as ip_set_swap()
+already does, keeping the refcount tied to the index rather than to a
+stale set pointer.
+
+  kernel BUG at net/netfilter/ipset/ip_set_core.c:685!
+  Oops: invalid opcode: 0000 [#1] SMP KASAN NOPTI
+  RIP: 0010:ip_set_put_byindex (net/netfilter/ipset/ip_set_core.c:870)
+  Call Trace:
+   <IRQ>
+   list_set_del (net/netfilter/ipset/ip_set_list_set.c:159)
+   set_cleanup_entries (net/netfilter/ipset/ip_set_list_set.c:181)
+   list_set_gc (net/netfilter/ipset/ip_set_list_set.c:578)
+   call_timer_fn (kernel/time/timer.c:1748)
+   __run_timers (kernel/time/timer.c:1799 kernel/time/timer.c:2374)
+   run_timer_softirq (kernel/time/timer.c:2405)
+   </IRQ>
+  Kernel panic - not syncing: Fatal exception in interrupt
+
+Fixes: 9076aea76538 ("netfilter: ipset: Increase the number of maximal sets automatically")
+	Reported-by: AutonomousCodeSecurity@microsoft.com
+	Signed-off-by: Xiang Mei (Microsoft) <xmei5@asu.edu>
+	Acked-by: Jozsef Kadlecsik <kadlec@netfilter.org>
+	Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+(cherry picked from commit 0c88868271653537ed443272dd8e7d13634d214b)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ net/netfilter/ipset/ip_set_core.c | 19 +++++++++++++------
+ 1 file changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/net/netfilter/ipset/ip_set_core.c b/net/netfilter/ipset/ip_set_core.c
+index ccc294d94604..5578c9393157 100644
+--- a/net/netfilter/ipset/ip_set_core.c
++++ b/net/netfilter/ipset/ip_set_core.c
+@@ -518,11 +518,18 @@ __ip_set_get(struct ip_set *set)
+ }
+ 
+ static inline void
+-__ip_set_put(struct ip_set *set)
++__ip_set_put_locked(struct ip_set *set)
+ {
+-	write_lock_bh(&ip_set_ref_lock);
++	lockdep_assert_held(&ip_set_ref_lock);
+ 	BUG_ON(set->ref == 0);
+ 	set->ref--;
++}
++
++static inline void
++__ip_set_put(struct ip_set *set)
++{
++	write_lock_bh(&ip_set_ref_lock);
++	__ip_set_put_locked(set);
+ 	write_unlock_bh(&ip_set_ref_lock);
+ }
+ 
+@@ -678,11 +685,11 @@ __ip_set_put_byindex(struct ip_set_net *inst, ip_set_id_t index)
+ {
+ 	struct ip_set *set;
+ 
+-	rcu_read_lock();
+-	set = rcu_dereference(inst->ip_set_list)[index];
++	write_lock_bh(&ip_set_ref_lock);
++	set = ip_set(inst, index);
+ 	if (set)
+-		__ip_set_put(set);
+-	rcu_read_unlock();
++		__ip_set_put_locked(set);
++	write_unlock_bh(&ip_set_ref_lock);
+ }
+ 
+ void
+-- 
+2.52.0
+
