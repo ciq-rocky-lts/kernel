@@ -1,0 +1,58 @@
+From dea34204c4144440e938f1d644c46aa13b94493b Mon Sep 17 00:00:00 2001
+From: CIQ Kernel Automation <ciq_kernel_automation@ciq.com>
+Date: Mon, 7 Dec 2026 06:38:38 +0000
+Subject: [PATCH] Bluetooth: RFCOMM: validate skb length in rfcomm_recv_frame
+
+jira VULN-226534
+cve CVE-2026-93783
+commit-author Jiale Yao <yaojiale02@163.com>
+commit b230e5bf501c5edaf2eb0991cb862ac142031d4b
+
+rfcomm_recv_frame() casts skb->data to struct rfcomm_hdr and dereferences
+hdr->addr and hdr->ctrl without validating skb->len first. A truncated
+frame with skb->len less than the minimum header size causes an
+out-of-bounds read of uninitialized memory. Additionally, a zero-length
+frame causes skb->len-- to underflow to UINT_MAX, making
+skb_tail_pointer() read far past the buffer.
+
+Commit 23882b828c3c ("Bluetooth: RFCOMM: validate skb length in MCC
+handlers") fixed the same class of missing-length-check bugs in the MCC
+sub-handlers, but the top-level rfcomm_recv_frame() was left unfixed.
+KMSAN reports:
+
+  BUG: KMSAN: uninit-value in rfcomm_run
+  ...
+  Uninit was created at:
+    __alloc_skb+0x474/0xb60
+    vhci_write+0xe9/0x870
+
+Fix this by rejecting frames smaller than sizeof(struct rfcomm_hdr) + 1
+(the minimum frame must have a 3-byte header and a 1-byte FCS).
+
+	Signed-off-by: Jiale Yao <yaojiale02@163.com>
+	Signed-off-by: Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
+(cherry picked from commit b230e5bf501c5edaf2eb0991cb862ac142031d4b)
+Signed-off-by: CIQ Kernel Automation <ciq_kernel_automation@ciq.com>
+---
+ net/bluetooth/rfcomm/core.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/net/bluetooth/rfcomm/core.c b/net/bluetooth/rfcomm/core.c
+index d434e0dab83e..9b2516958bd8 100644
+--- a/net/bluetooth/rfcomm/core.c
++++ b/net/bluetooth/rfcomm/core.c
+@@ -1709,6 +1709,11 @@ static struct rfcomm_session *rfcomm_recv_frame(struct rfcomm_session *s,
+ 		return s;
+ 	}
+ 
++	if (skb->len < sizeof(*hdr) + 1) {
++		kfree_skb(skb);
++		return s;
++	}
++
+ 	dlci = __get_dlci(hdr->addr);
+ 	type = __get_type(hdr->ctrl);
+ 
+-- 
+2.52.0
+

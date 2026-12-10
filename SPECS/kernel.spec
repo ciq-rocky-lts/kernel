@@ -22,7 +22,7 @@ Summary: The Linux kernel
 %define pkgrelease 1160.119.1.el7
 
 #CIQ Versionsing for the kernel
-%define ciq_patch_version 23
+%define ciq_patch_version 24
 %define ciq_build_id 1
 %define ciq_patch_build_str .%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el7_9.ciqcbr
@@ -705,6 +705,19 @@ Patch1175: 0149-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.patch
 Patch1176: 0150-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
 Patch1177: 0151-net-openvswitch-check-Ethernet-header-length-in-key_.patch
 Patch1178: 0152-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
+#CIQ Patch Version: 1160.119.1.el7_9.ciqcbr.24.1
+Patch1179: 0153-scsi-target-configfs-Bound-snprintf-return-in-tg_pt_.patch
+Patch1180: 0154-netfilter-nf_conntrack-use-get_unaligned_be32-in-tcp.patch
+Patch1181: 0155-net-iucv-fix-use-after-free-of-a-severed-iucv_path.patch
+Patch1182: 0156-ipvs-do-not-propagate-one-packet-flag-to-synced-conn.patch
+Patch1183: 0157-scsi-libiscsi_tcp-Bound-SCSI-Response-data-segment-t.patch
+Patch1184: 0158-drm-amdkfd-Fix-out-of-bounds-write-in-kfd_event_page.patch
+Patch1185: 0159-HID-wacom-fix-out-of-bounds-read-in-wacom_intuos_bt_.patch
+Patch1186: 0160-ip6-vti-Use-ip6_tnl.net-in-vti6_changelink.patch
+Patch1187: 0161-Bluetooth-RFCOMM-validate-skb-length-in-rfcomm_recv_.patch
+Patch1188: 0162-Bluetooth-RFCOMM-Reject-short-EA-0-frames-in-rfcomm_.patch
+Patch1189: 0163-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
+Patch1190: 0164-ipv6-Remove-IPV6_ADDRFORM.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVRA}-root
 
@@ -1226,6 +1239,18 @@ ApplyOptionalPatch 0149-xfrm-fix-sk_dst_cache-double-free-in-xfrm_user_polic.pat
 ApplyOptionalPatch 0150-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
 ApplyOptionalPatch 0151-net-openvswitch-check-Ethernet-header-length-in-key_.patch
 ApplyOptionalPatch 0152-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
+ApplyOptionalPatch 0153-scsi-target-configfs-Bound-snprintf-return-in-tg_pt_.patch
+ApplyOptionalPatch 0154-netfilter-nf_conntrack-use-get_unaligned_be32-in-tcp.patch
+ApplyOptionalPatch 0155-net-iucv-fix-use-after-free-of-a-severed-iucv_path.patch
+ApplyOptionalPatch 0156-ipvs-do-not-propagate-one-packet-flag-to-synced-conn.patch
+ApplyOptionalPatch 0157-scsi-libiscsi_tcp-Bound-SCSI-Response-data-segment-t.patch
+ApplyOptionalPatch 0158-drm-amdkfd-Fix-out-of-bounds-write-in-kfd_event_page.patch
+ApplyOptionalPatch 0159-HID-wacom-fix-out-of-bounds-read-in-wacom_intuos_bt_.patch
+ApplyOptionalPatch 0160-ip6-vti-Use-ip6_tnl.net-in-vti6_changelink.patch
+ApplyOptionalPatch 0161-Bluetooth-RFCOMM-validate-skb-length-in-rfcomm_recv_.patch
+ApplyOptionalPatch 0162-Bluetooth-RFCOMM-Reject-short-EA-0-frames-in-rfcomm_.patch
+ApplyOptionalPatch 0163-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
+ApplyOptionalPatch 0164-ipv6-Remove-IPV6_ADDRFORM.patch
 
 # Any further pre-build tree manipulations happen here.
 
@@ -2229,6 +2254,20 @@ fi
 %kernel_variant_files %{with_kdump} kdump
 
 %changelog
+* Wed Dec 09 2026 Brett Mastbergen <bmastbergen@ciq.com> - 3.10.0-1160.119.1.el7_9.ciqcbr.24.1
+- ipv6: Remove IPV6_ADDRFORM. (Brett Mastbergen) [ciqres] {CVE-2026-143466}
+- netfilter: nf_conntrack: avoid truncating IPv6 nexthdr offset (CIQ Kernel Automation) [ciqres] {CVE-2026-139281}
+- Bluetooth: RFCOMM: Reject short EA=0 frames in rfcomm_recv_frame() (CIQ Kernel Automation) [ciqres] {CVE-2026-98600}
+- Bluetooth: RFCOMM: validate skb length in rfcomm_recv_frame (CIQ Kernel Automation) [ciqres] {CVE-2026-93783}
+- ip6: vti: Use ip6_tnl.net in vti6_changelink(). (CIQ Kernel Automation) [ciqres] {CVE-2026-63917}
+- HID: wacom: fix out-of-bounds read in wacom_intuos_bt_irq (CIQ Kernel Automation) [ciqres] {CVE-2026-43051}
+- drm/amdkfd: Fix out-of-bounds write in kfd_event_page_set() (CIQ Kernel Automation) [ciqres] {CVE-2026-43206}
+- scsi: libiscsi_tcp: Bound SCSI Response data segment to the connection buffer (CIQ Kernel Automation) [ciqres] {CVE-2026-74556}
+- ipvs: do not propagate one-packet flag to synced conns (CIQ Kernel Automation) [ciqres] {CVE-2026-80714}
+- net/iucv: fix use-after-free of a severed iucv_path (CIQ Kernel Automation) [ciqres] {CVE-2026-68140}
+- netfilter: nf_conntrack: use get_unaligned_be32() in tcp_sack() (CIQ Kernel Automation) [ciqres] {CVE-2026-97417}
+- scsi: target: configfs: Bound snprintf() return in tg_pt_gp_members_show() (CIQ Kernel Automation) [ciqres] {CVE-2026-46149}
+
 * Fri Nov 27 2026 Shreeya Patel <spatel@ciq.com> - 3.10.0-1160.119.1.el7_9.ciqcbr.23.1
 - netfilter: ipset: fix refcount race between list:set GC and swap (Brett Mastbergen) [ciqres] {CVE-2026-74748 CVE-2026-64189)}
 - net/openvswitch: check Ethernet header length in key_extract() (Brett Mastbergen) [ciqres] {CVE-2026-74701}
