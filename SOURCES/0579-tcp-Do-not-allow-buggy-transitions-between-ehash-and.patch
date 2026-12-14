@@ -1,0 +1,121 @@
+From da3ba11a760c0c203fc1f80a683b92df45adef44 Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Wed, 9 Dec 2026 11:35:29 -0500
+Subject: [PATCH] tcp: Do not allow buggy transitions between ehash and lhash2.
+
+jira VULN-247438
+cve CVE-2026-143204
+commit-author Kuniyuki Iwashima <kuniyu@google.com>
+commit 8cc3aef0cb198049805ecc061a2cc7b79b0ae43e
+upstream-diff |
+    Upstream puts unhashed_state in a hole in struct inet_connection_sock,
+    but there's no such hole here and we can't grow the struct since we
+    need to preserve kABI. As such, the state goes into a reserved slot of
+    struct sock as sk_unhashed_state. We use the last reserved slot to stay
+    clear of slots 5-7, which RHEL 8.10 uses. Upstream's inet_hash() check
+    goes into __inet_hash() since that's where listeners get hashed here.
+
+The following state transitions have long been a playground for
+syzbot, and recently AI joined in, reporting a lot more bugs.
+
+  * listen() + shutdown() + connect()
+  * connect() + connect(AF_UNSPEC) + listen()
+
+All the fix attempts would add more code to the fast path, which
+is not worth it.
+
+Instead of playing whack-a-mole with these edge-case bugs,
+let's disallow these transitions.
+
+Note that unhashed_state is placed in the 4-byte hole after
+icsk_pmtu_cookie.
+
+  $ pahole -C inet_connection_sock vmlinux
+  struct inet_connection_sock {
+  ...
+	__u32                      icsk_pmtu_cookie;     /*  1208     4 */
+	unsigned char              unhashed_state;       /*  1212     1 */
+
+	/* XXX 3 bytes hole, try to pack */
+
+	Reported-by: Kyle Zeng <kylebot@openai.com>
+	Closes: https://lore.kernel.org/netdev/20260731140512.566464-1-david.lee@trailofbits.com/
+	Reported-by: Michal Luczaj <mhal@rbox.co>
+	Closes: https://lore.kernel.org/netdev/20260803-sockmap-lookup-tcp-leak-v2-0-306e025bfe66@rbox.co/
+	Reported-by: Hyunwoo Kim <imv4bel@gmail.com>
+	Closes: https://lore.kernel.org/netdev/20260824033331.1084971-1-imv4bel@gmail.com/
+	Signed-off-by: Kuniyuki Iwashima <kuniyu@google.com>
+	Link: https://patch.msgid.link/20260904033543.2635540-2-kuniyu@google.com
+	Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+
+(cherry picked from commit 8cc3aef0cb198049805ecc061a2cc7b79b0ae43e)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ include/net/sock.h              |  2 +-
+ net/ipv4/inet_connection_sock.c |  1 +
+ net/ipv4/inet_hashtables.c      | 10 ++++++++++
+ 3 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/include/net/sock.h b/include/net/sock.h
+index d5cf72b7a13d..68ec3bbd2d26 100644
+--- a/include/net/sock.h
++++ b/include/net/sock.h
+@@ -529,7 +529,7 @@ struct sock {
+ 	RH_KABI_RESERVE(13)
+ 	RH_KABI_RESERVE(14)
+ 	RH_KABI_RESERVE(15)
+-	RH_KABI_RESERVE(16)
++	RH_KABI_USE(16, u8			sk_unhashed_state)
+ };
+ 
+ enum sk_pacing {
+diff --git a/net/ipv4/inet_connection_sock.c b/net/ipv4/inet_connection_sock.c
+index a5307828f2a6..68fa0e01f122 100644
+--- a/net/ipv4/inet_connection_sock.c
++++ b/net/ipv4/inet_connection_sock.c
+@@ -824,6 +824,7 @@ struct sock *inet_csk_clone_lock(const struct sock *sk,
+ 	if (newsk) {
+ 		struct inet_connection_sock *newicsk = inet_csk(newsk);
+ 
++		newsk->sk_unhashed_state = 0;
+ 		inet_sk_set_state(newsk, TCP_SYN_RECV);
+ 		newicsk->icsk_bind_hash = NULL;
+ 
+diff --git a/net/ipv4/inet_hashtables.c b/net/ipv4/inet_hashtables.c
+index 9328d54395cf..9ce754ac6bc6 100644
+--- a/net/ipv4/inet_hashtables.c
++++ b/net/ipv4/inet_hashtables.c
+@@ -686,6 +686,11 @@ int __inet_hash(struct sock *sk, struct sock *osk)
+ 		return 0;
+ 	}
+ 	WARN_ON(!sk_unhashed(sk));
++
++	if (unlikely(sk->sk_unhashed_state &&
++		     sk->sk_unhashed_state != TCP_LISTEN))
++		return -EINVAL;
++
+ 	ilb = &hashinfo->listening_hash[inet_sk_listen_hashfn(sk)];
+ 
+ 	spin_lock(&ilb->lock);
+@@ -733,6 +738,8 @@ void inet_unhash(struct sock *sk)
+ 	if (sk_unhashed(sk))
+ 		return;
+ 
++	sk->sk_unhashed_state = sk->sk_state;
++
+ 	if (sk->sk_state == TCP_LISTEN) {
+ 		ilb = &hashinfo->listening_hash[inet_sk_listen_hashfn(sk)];
+ 		lock = &ilb->lock;
+@@ -787,6 +794,9 @@ int __inet_hash_connect(struct inet_timewait_death_row *death_row,
+ 	int l3mdev;
+ 	u32 index;
+ 
++	if (unlikely(sk->sk_unhashed_state == TCP_LISTEN))
++		return -EINVAL;
++
+ 	if (port) {
+ 		head = &hinfo->bhash[inet_bhashfn(net, port,
+ 						  hinfo->bhash_size)];
+-- 
+2.52.0
+

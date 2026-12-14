@@ -45,7 +45,7 @@
 %define pkgrelease 372.32.1.el8_6
 
 # CIQ Versioning for the kernel
-%define ciq_patch_version 42
+%define ciq_patch_version 43
 %define ciq_build_id 1
 %define ciq_patch_build_str +%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el8_6_ciq
@@ -1311,6 +1311,24 @@ Patch0716: 0561-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
 Patch0717: 0562-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
 Patch0718: 0563-net-openvswitch-check-Ethernet-header-length-in-key_.patch
 Patch0719: 0564-tipc-fix-u16-MTU-truncation-in-media-and-bearer-MTU-.patch
+#CIQ Patch Version: 372.32.1+43.1.el8_6_ciq
+Patch0720: 0565-sctp-validate-stream-count-in-sctp_process_strreset_.patch
+Patch0721: 0566-bonding-alb-re-check-primary_is_promisc-under-RTNL-i.patch
+Patch0722: 0567-netfilter-nft_payload-fix-mask-build-for-partial-fie.patch
+Patch0723: 0568-scsi-scsi_debug-Fix-out-of-bound-read-in-resp_readca.patch
+Patch0724: 0569-scsi-scsi_debug-Sanity-check-block-descriptor-length.patch
+Patch0725: 0570-s390-cpum_sf-Handle-CPU-hotplug-remove-during-sampli.patch
+Patch0726: 0571-pNFS-Fix-use-after-free-in-pnfs_update_layout.patch
+Patch0727: 0572-nvmet-rdma-handle-inline-data-with-a-nonzero-offset.patch
+Patch0728: 0573-nvmet-rdma-fix-out-of-bounds-write-in-nvmet_rdma_map.patch
+Patch0729: 0574-NFSv4-pNFS-reject-zero-length-r_addr-in-nfs4_decode_.patch
+Patch0730: 0575-NFSv4-include-MAY_WRITE-in-open-permission-mask-for-.patch
+Patch0731: 0576-netfilter-nf_conntrack_sip-widen-NAT-rewrite-delta-t.patch
+Patch0732: 0577-tcp-fastopen-note-that-a-child-socket-was-created.patch
+Patch0733: 0578-tcp-fix-request_sock-use-after-free-during-Fast-Open.patch
+Patch0734: 0579-tcp-Do-not-allow-buggy-transitions-between-ehash-and.patch
+Patch0735: 0580-tcp-Set-unhashed_state-in-inet_twsk_hashdance_schedu.patch
+Patch0736: 0581-ipv6-Remove-IPV6_ADDRFORM.patch
 
 # END OF PATCH DEFINITIONS
 
@@ -2597,6 +2615,23 @@ ApplyOptionalPatch 0561-netfilter-ipset-fix-refcount-race-between-list-set-G.pat
 ApplyOptionalPatch 0562-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
 ApplyOptionalPatch 0563-net-openvswitch-check-Ethernet-header-length-in-key_.patch
 ApplyOptionalPatch 0564-tipc-fix-u16-MTU-truncation-in-media-and-bearer-MTU-.patch
+ApplyOptionalPatch 0565-sctp-validate-stream-count-in-sctp_process_strreset_.patch
+ApplyOptionalPatch 0566-bonding-alb-re-check-primary_is_promisc-under-RTNL-i.patch
+ApplyOptionalPatch 0567-netfilter-nft_payload-fix-mask-build-for-partial-fie.patch
+ApplyOptionalPatch 0568-scsi-scsi_debug-Fix-out-of-bound-read-in-resp_readca.patch
+ApplyOptionalPatch 0569-scsi-scsi_debug-Sanity-check-block-descriptor-length.patch
+ApplyOptionalPatch 0570-s390-cpum_sf-Handle-CPU-hotplug-remove-during-sampli.patch
+ApplyOptionalPatch 0571-pNFS-Fix-use-after-free-in-pnfs_update_layout.patch
+ApplyOptionalPatch 0572-nvmet-rdma-handle-inline-data-with-a-nonzero-offset.patch
+ApplyOptionalPatch 0573-nvmet-rdma-fix-out-of-bounds-write-in-nvmet_rdma_map.patch
+ApplyOptionalPatch 0574-NFSv4-pNFS-reject-zero-length-r_addr-in-nfs4_decode_.patch
+ApplyOptionalPatch 0575-NFSv4-include-MAY_WRITE-in-open-permission-mask-for-.patch
+ApplyOptionalPatch 0576-netfilter-nf_conntrack_sip-widen-NAT-rewrite-delta-t.patch
+ApplyOptionalPatch 0577-tcp-fastopen-note-that-a-child-socket-was-created.patch
+ApplyOptionalPatch 0578-tcp-fix-request_sock-use-after-free-during-Fast-Open.patch
+ApplyOptionalPatch 0579-tcp-Do-not-allow-buggy-transitions-between-ehash-and.patch
+ApplyOptionalPatch 0580-tcp-Set-unhashed_state-in-inet_twsk_hashdance_schedu.patch
+ApplyOptionalPatch 0581-ipv6-Remove-IPV6_ADDRFORM.patch
 
 
 # CIQ LTS patches:
@@ -4156,6 +4191,25 @@ fi
 #
 #
 %changelog
+* Fri Dec 11 2026 Brett Mastbergen <bmastbergen@ciq.com> - 4.18.0-372.32.1+43.1.el8_6_ciq
+- ipv6: Remove IPV6_ADDRFORM. (Brett Mastbergen) [ciqres] {CVE-2026-143466}
+- tcp: Set unhashed_state in inet_twsk_hashdance_schedule(). (Brett Mastbergen) [ciqres] {CVE-2026-143204}
+- tcp: Do not allow buggy transitions between ehash and lhash2. (Brett Mastbergen) [ciqres] {CVE-2026-143204}
+- tcp: fix request_sock use-after-free during Fast Open accept() (Shreeya Patel) [ciqres] {CVE-2026-143150}
+- tcp: fastopen: note that a child socket was created (Shreeya Patel) [ciqres] {CVE-2026-143150}
+- netfilter: nf_conntrack_sip: widen NAT rewrite delta to s32 in sip_help_tcp() (CIQ Kernel Automation) [ciqres] {CVE-2026-74569}
+- NFSv4: include MAY_WRITE in open permission mask for O_TRUNC (CIQ Kernel Automation) [ciqres] {CVE-2026-64298}
+- NFSv4/pNFS: reject zero-length r_addr in nfs4_decode_mp_ds_addr (CIQ Kernel Automation) [ciqres] {CVE-2026-53391}
+- nvmet-rdma: fix out-of-bounds write in nvmet_rdma_map_sgl_inline() (CIQ Kernel Automation) [ciqres] {CVE-2026-99858}
+- nvmet-rdma: handle inline data with a nonzero offset (CIQ Kernel Automation) [ciqres] {CVE-2026-72129}
+- pNFS: Fix use-after-free in pnfs_update_layout() (CIQ Kernel Automation) [ciqres] {CVE-2026-63800}
+- s390/cpum_sf: Handle CPU hotplug remove during sampling (CIQ Kernel Automation) [ciqres] {CVE-2024-57849}
+- scsi: scsi_debug: Sanity check block descriptor length in resp_mode_select() (CIQ Kernel Automation) [ciqres] {CVE-2021-47576}
+- scsi: scsi_debug: Fix out-of-bound read in resp_readcap16() (CIQ Kernel Automation) [ciqres] {CVE-2021-47191}
+- netfilter: nft_payload: fix mask build for partial field offload (Brett Mastbergen) [ciqres] {CVE-2026-74579}
+- bonding: alb: re-check primary_is_promisc under RTNL in bond_alb_monitor (Brett Mastbergen) [ciqres] {CVE-2026-74726}
+- sctp: validate stream count in sctp_process_strreset_inreq() (Brett Mastbergen) [ciqres] {CVE-2026-68315}
+
 * Tue Dec 01 2026 Hailey Mothershead <hmothershead@ciq.com> - 4.18.0-372.32.1+42.1.el8_6_ciq
 - tipc: fix u16 MTU truncation in media and bearer MTU validation (Brett Mastbergen) [ciqres] {CVE-2026-68297}
 - net/openvswitch: check Ethernet header length in key_extract() (Brett Mastbergen) [ciqres] {CVE-2026-74701}
