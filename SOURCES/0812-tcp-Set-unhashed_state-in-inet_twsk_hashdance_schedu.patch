@@ -1,0 +1,63 @@
+From e065da45021cfa05a62a4db4c75c6a89b9a68c88 Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Tue, 8 Dec 2026 12:46:46 -0500
+Subject: [PATCH] tcp: Set unhashed_state in inet_twsk_hashdance_schedule().
+
+jira VULN-247440
+cve-bf CVE-2026-143204
+commit-author Kuniyuki Iwashima <kuniyu@google.com>
+commit 404381b4f1053a271a85679cc76a543b10ae043e
+commit-source-sha efd8e743c82019bb7cd077707c88f21d2e2b170f
+commit-source linux-5.15.y-queue
+upstream-diff |
+    The state lives in sk->sk_unhashed_state here since we need to preserve
+    kABI. It's set in inet_twsk_hashdance(), which is this tree's
+    inet_twsk_hashdance_schedule(), and upstream's local variable changes
+    are left out since we don't write through icsk.
+
+[ Upstream commit 404381b4f1053a271a85679cc76a543b10ae043e ]
+
+inet_unhash() sets inet_csk(sk)->unhashed_state only when the
+socket is hashed because tcp_set_state(sk, TCP_CLOSE) could be
+called multiple times, e.g. tcp_abort() calls it directly and
+tcp_done_with_error().
+
+However, inet_twsk_hashdance_schedule() also unhashes a socket
+when replacing it with twsk, allowing the socket to bypass
+checks for inet_csk(sk)->unhashed_state.
+
+Let's update inet_csk(sk)->unhashed_state there as well.
+
+Fixes: 8cc3aef0cb19 ("tcp: Do not allow buggy transitions between ehash and lhash2.")
+	Reported-by: Daniel Zahka <daniel.zahka@gmail.com>
+Closes: https://lore.kernel.org/netdev/DLHLRA8GVI5B.2Q1IRQG5BVJNZ@gmail.com/
+	Signed-off-by: Kuniyuki Iwashima <kuniyu@google.com>
+	Reviewed-by: Daniel Zahka <daniel.zahka@gmail.com>
+	Reviewed-by: Matthieu Baerts (NGI0) <matttbe@kernel.org>
+Link: https://patch.msgid.link/20260917191554.1600494-1-kuniyu@google.com
+	Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+[ sashal: Reordered the declarations and made icsk non-const in inet_twsk_hashdance(), since the older tree has no _schedule() variant and no bhash2. ]
+	Signed-off-by: Sasha Levin <sashal@kernel.org>
+(cherry picked from commit efd8e743c82019bb7cd077707c88f21d2e2b170f)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ net/ipv4/inet_timewait_sock.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/net/ipv4/inet_timewait_sock.c b/net/ipv4/inet_timewait_sock.c
+index d98cd2eca957c..770ebfc4c40e7 100644
+--- a/net/ipv4/inet_timewait_sock.c
++++ b/net/ipv4/inet_timewait_sock.c
+@@ -106,6 +106,9 @@ void inet_twsk_hashdance(struct inet_timewait_sock *tw, struct sock *sk,
+ 	struct inet_ehash_bucket *ehead = inet_ehash_bucket(hashinfo, sk->sk_hash);
+ 	spinlock_t *lock = inet_ehash_lockp(hashinfo, sk->sk_hash);
+ 	struct inet_bind_hashbucket *bhead;
++
++	sk->sk_unhashed_state = sk->sk_state;
++
+ 	/* Step 1: Put TW into bind hash. Original socket stays there too.
+ 	   Note, that any socket with inet->num != 0 MUST be bound in
+ 	   binding cache, even if it is closed.
+-- 
+2.52.1
+

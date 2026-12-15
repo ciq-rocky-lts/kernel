@@ -1,0 +1,49 @@
+From 82ae740948420c0a9d743d04c72581c60087ef46 Mon Sep 17 00:00:00 2001
+From: Hailey Mothershead <hmothershead@ciq.com>
+Date: Tue, 17 Nov 2026 08:16:52 -0800
+Subject: [PATCH] Bluetooth: hci_conn: Use disable_delayed_work_sync
+
+jira VULN-41173
+cve CVE-2024-56591
+commit-author Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
+commit 2b0f2fc9ed62e73c95df1fa8ed2ba3dac54699df
+upstream-diff |
+    Context due to the hci_conn_unlink() call in hci_conn_del() from
+    a2904d282553 - ("Bluetooth: Unlink CISes when LE disconnects in
+    hci_conn_del") not existing in this tree.
+
+This makes use of disable_delayed_work_sync instead
+cancel_delayed_work_sync as it not only cancel the ongoing work but also
+disables new submit which is disarable since the object holding the work
+is about to be freed.
+
+	Reported-by: syzbot+2446dd3cb07277388db6@syzkaller.appspotmail.com
+	Tested-by: syzbot+2446dd3cb07277388db6@syzkaller.appspotmail.com
+Closes: https://syzkaller.appspot.com/bug?extid=2446dd3cb07277388db6
+	Signed-off-by: Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
+(cherry picked from commit 2b0f2fc9ed62e73c95df1fa8ed2ba3dac54699df)
+Signed-off-by: Hailey Mothershead <hmothershead@ciq.com>
+---
+ net/bluetooth/hci_conn.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/net/bluetooth/hci_conn.c b/net/bluetooth/hci_conn.c
+index 7dd1040f52568..b8a9e2d861e60 100644
+--- a/net/bluetooth/hci_conn.c
++++ b/net/bluetooth/hci_conn.c
+@@ -981,9 +981,9 @@ int hci_conn_del(struct hci_conn *conn)
+ 
+ 	BT_DBG("%s hcon %p handle %d", hdev->name, conn, conn->handle);
+ 
+-	cancel_delayed_work_sync(&conn->disc_work);
+-	cancel_delayed_work_sync(&conn->auto_accept_work);
+-	cancel_delayed_work_sync(&conn->idle_work);
++	disable_delayed_work_sync(&conn->disc_work);
++	disable_delayed_work_sync(&conn->auto_accept_work);
++	disable_delayed_work_sync(&conn->idle_work);
+ 
+ 	if (conn->type == ACL_LINK) {
+ 		struct hci_conn *sco = conn->link;
+-- 
+2.52.1
+

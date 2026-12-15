@@ -1,0 +1,79 @@
+From f9847c68f88dfc110e34943f00bb3563fe86b561 Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Tue, 8 Dec 2026 12:46:57 -0500
+Subject: [PATCH] tcp: do not resurrect a former listener with
+ SO_ATTACH_REUSEPORT_[CE]BPF
+
+jira VULN-247433
+cve CVE-2026-143203
+commit-author Eric Dumazet <edumazet@kernel.org>
+commit 8c011697f76abf3b2302718a7a1c50e36d849f28
+commit-source-sha c00971ee9ddbdb73db7b0919c10e60a6526b1723
+commit-source linux-6.12.y
+upstream-diff |
+    The state lives in sk->sk_unhashed_state here since we need to preserve
+    kABI. Upstream's include of inet_connection_sock.h is left out since we
+    don't use inet_csk().
+
+[ Upstream commit 8c011697f76abf3b2302718a7a1c50e36d849f28 ]
+
+After listen() + shutdown(), a TCP socket is moved to the closed
+section of its reuseport group, while TCP_NEW_SYN_RECV requests
+can still reference it as rsk_listener.
+
+If SO_ATTACH_REUSEPORT_[CE]BPF is then used on this socket,
+reuseport_attach_prog() calls reuseport_alloc(), which resurrects
+it into the listening section of a new group, even though the
+socket is still in TCP_CLOSE.
+
+After close(), the socket stays in that group and the pending
+requests keep it allocated. When the final ACK arrives,
+reuseport_migrate_sock() can select this dead socket and
+inet_csk_clone_lock() clones it. With a ULP like espintcp installed
+while in TCP_CLOSE, the child inherits icsk_ulp_data and sk_destruct
+after tcp_cleanup_ulp() cleared icsk_ulp_ops, leading to a
+use-after-free in espintcp_destruct().
+
+As done in commit 8cc3aef0cb19 ("tcp: Do not allow buggy transitions
+between ehash and lhash2."), deny this transition instead of adding
+checks to the fast path.
+
+Only an unhashed former listener is affected. Applications can still
+attach a reuseport prog to a socket that never listened, or to a
+listener (including one that called listen() again after shutdown()).
+
+Fixes: 333bb73f620e ("tcp: Keep TCP_CLOSE sockets in the reuseport group.")
+	Reported-by: Kyle Zeng <kylebot@openai.com>
+	Signed-off-by: Eric Dumazet <edumazet@kernel.org>
+	Reviewed-by: Jiayuan Chen <jiayuan.chen@linux.dev>
+	Reviewed-by: Kuniyuki Iwashima <kuniyu@google.com>
+Link: https://patch.msgid.link/20261106084300.2029567-1-edumazet@kernel.org
+	Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+	Signed-off-by: Sasha Levin <sashal@kernel.org>
+(cherry picked from commit c00971ee9ddbdb73db7b0919c10e60a6526b1723)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ net/core/sock_reuseport.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/net/core/sock_reuseport.c b/net/core/sock_reuseport.c
+index fb90e1e00773b..fa60e5fc8a5b5 100644
+--- a/net/core/sock_reuseport.c
++++ b/net/core/sock_reuseport.c
+@@ -608,6 +608,13 @@ int reuseport_attach_prog(struct sock *sk, struct bpf_prog *prog)
+ 		if (!sk->sk_reuseport)
+ 			return -EINVAL;
+ 
++		/* Do not put a shutdown()ed TCP listener back into the
++		 * listening section of a reuseport group while it is in
++		 * TCP_CLOSE: requests can still migrate to it.
++		 */
++		if (sk_is_tcp(sk) && sk->sk_unhashed_state == TCP_LISTEN)
++			return -EINVAL;
++
+ 		err = reuseport_alloc(sk, false);
+ 		if (err)
+ 			return err;
+-- 
+2.52.1
+

@@ -1,0 +1,57 @@
+From b00eedb562ad9cfe04c101e1518896d4a828b5e4 Mon Sep 17 00:00:00 2001
+From: Hailey Mothershead <hmothershead@ciq.com>
+Date: Tue, 17 Nov 2026 07:57:47 -0800
+Subject: [PATCH] espintcp: Fix race condition in espintcp_close()
+
+jira VULN-178059
+cve CVE-2026-23239
+commit-author Hyunwoo Kim <imv4bel@gmail.com>
+commit e1512c1db9e8794d8d130addd2615ec27231d994
+
+This issue was discovered during a code audit.
+
+After cancel_work_sync() is called from espintcp_close(),
+espintcp_tx_work() can still be scheduled from paths such as
+the Delayed ACK handler or ksoftirqd.
+As a result, the espintcp_tx_work() worker may dereference a
+freed espintcp ctx or sk.
+
+The following is a simple race scenario:
+
+           cpu0                             cpu1
+
+  espintcp_close()
+    cancel_work_sync(&ctx->work);
+                                     espintcp_write_space()
+                                       schedule_work(&ctx->work);
+
+To prevent this race condition, cancel_work_sync() is
+replaced with disable_work_sync().
+
+Fixes: e27cca96cd68 ("xfrm: add espintcp (RFC 8229)")
+	Signed-off-by: Hyunwoo Kim <imv4bel@gmail.com>
+	Reviewed-by: Simon Horman <horms@kernel.org>
+Link: https://patch.msgid.link/aZSie7rEdh9Nu0eM@v4bel
+	Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+(cherry picked from commit e1512c1db9e8794d8d130addd2615ec27231d994)
+Signed-off-by: Hailey Mothershead <hmothershead@ciq.com>
+---
+ net/xfrm/espintcp.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/net/xfrm/espintcp.c b/net/xfrm/espintcp.c
+index e07a88c33dd90..df194c6e607a9 100644
+--- a/net/xfrm/espintcp.c
++++ b/net/xfrm/espintcp.c
+@@ -531,7 +531,7 @@ static void espintcp_close(struct sock *sk, long timeout)
+ 
+ 	synchronize_rcu();
+ 
+-	cancel_work_sync(&ctx->work);
++	disable_work_sync(&ctx->work);
+ 	strp_done(&ctx->strp);
+ 
+ 	skb_queue_purge(&ctx->out_queue);
+-- 
+2.52.1
+

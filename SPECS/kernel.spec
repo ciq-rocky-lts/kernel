@@ -3,7 +3,7 @@
 # environment changes that affect %%install need to go
 # here before the %%install macro is pre-built.
 
-%define ciq_patch_version 47
+%define ciq_patch_version 48
 %define ciq_build_id 1
 %define ciq_patch_build_str +%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el9_2_ciq
@@ -1799,6 +1799,50 @@ Patch1000830: 0785-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.patch
 Patch1000831: 0786-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
 Patch1000832: 0787-net-openvswitch-check-Ethernet-header-length-in-key_.patch
 Patch1000833: 0788-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
+#CIQ Patch Version: 284.30.1+48.1.el9_2_ciq
+Patch1000834: 0789-scsi-scsi_transport_fc-Widen-FPIN-pname-walker-count.patch
+Patch1000835: 0790-drm-amd-display-Use-krealloc_array-in-dal_vector_res.patch
+Patch1000836: 0791-netfilter-nf_conntrack-use-get_unaligned_be32-in-tcp.patch
+Patch1000837: 0792-drm-i915-gem-Fix-phys-BO-pread-pwrite-with-offset.patch
+Patch1000838: 0793-net-ip_gre-require-CAP_NET_ADMIN-in-the-device-netns.patch
+Patch1000839: 0794-net-iucv-fix-use-after-free-of-a-severed-iucv_path.patch
+Patch1000840: 0795-netfilter-nf_conntrack_sip-widen-NAT-rewrite-delta-t.patch
+Patch1000841: 0796-vxlan-require-CAP_NET_ADMIN-in-the-device-netns-for-.patch
+Patch1000842: 0797-workqueue-Rename-__cancel_work_timer-to-__cancel_tim.patch
+Patch1000843: 0798-workqueue-Reorganize-flush-and-cancel-_sync-function.patch
+Patch1000844: 0799-workqueue-Use-variable-name-irq_flags-for-saving-loc.patch
+Patch1000845: 0800-workqueue-Introduce-work_cancel_flags.patch
+Patch1000846: 0801-workqueue-Clean-up-enum-work_bits-and-related-consta.patch
+Patch1000847: 0802-workqueue-Factor-out-work_grab_pending-from-__cancel.patch
+Patch1000848: 0803-workqueue-Remove-clear_work_data.patch
+Patch1000849: 0804-workqueue-Make-flags-handling-consistent-across-set_.patch
+Patch1000850: 0805-workqueue-Preserve-OFFQ-bits-in-cancel-_sync-paths.patch
+Patch1000851: 0806-workqueue-Implement-disable-enable-for-delayed-work-.patch
+Patch1000852: 0807-workqueue-Fix-UBSAN-subtraction-overflow-error-in-sh.patch
+Patch1000853: 0808-workqueue-Remove-WORK_OFFQ_CANCELING.patch
+Patch1000854: 0809-tcp-fastopen-note-that-a-child-socket-was-created.patch
+Patch1000855: 0810-tcp-fix-request_sock-use-after-free-during-Fast-Open.patch
+Patch1000856: 0811-tcp-Do-not-allow-buggy-transitions-between-ehash-and.patch
+Patch1000857: 0812-tcp-Set-unhashed_state-in-inet_twsk_hashdance_schedu.patch
+Patch1000858: 0813-tcp-do-not-resurrect-a-former-listener-with-SO_ATTAC.patch
+Patch1000859: 0814-ipv6-Remove-IPV6_ADDRFORM.patch
+Patch1000860: 0815-netfilter-nf_tables-prevent-nf_skb_duplicated-corrup.patch
+Patch1000861: 0816-tcp-Fix-the-SO_REUSEPORT-bind-cache-admitting-a-conf.patch
+Patch1000862: 0817-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
+Patch1000863: 0818-blk-mq-set-up-a-queue-under-tag_list_lock.patch
+Patch1000864: 0819-smb-client-let-smbd_destroy-call-disable_work_sync-i.patch
+Patch1000865: 0820-espintcp-Fix-race-condition-in-espintcp_close.patch
+Patch1000866: 0821-tls-Fix-race-condition-in-tls_sw_cancel_work_tx.patch
+Patch1000867: 0822-enic-fix-tx_hang_reset-use-after-free-on-device-remo.patch
+Patch1000868: 0823-netpoll-fix-a-use-after-free-on-shutdown-path.patch
+Patch1000869: 0824-xfrm-prevent-policy_hthresh.work-from-racing-with-ne.patch
+Patch1000870: 0825-rbd-eliminate-a-race-in-lock_dwork-draining-on-unmap.patch
+Patch1000871: 0826-Bluetooth-hci_conn-Use-disable_delayed_work_sync.patch
+Patch1000872: 0827-Input-alps-fix-use-after-free-bugs-caused-by-dev3_re.patch
+Patch1000873: 0828-net-usb-ipheth-fix-carrier_work-UAF-on-disconnect.patch
+Patch1000874: 0829-media-cec-cec-adap-always-cancel-work-in-cec_transmi.patch
+Patch1000875: 0830-media-cec-disable-delayed-work-before-freeing-an-int.patch
+Patch1000876: 0831-netfilter-ipset-make-sure-gc-is-properly-stopped.patch
 
 # END OF PATCH DEFINITIONS
 
@@ -3311,6 +3355,49 @@ ApplyOptionalPatch 0785-xfrm6-clear-dst.dev-on-error-to-avoid-double-netdev_.pat
 ApplyOptionalPatch 0786-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
 ApplyOptionalPatch 0787-net-openvswitch-check-Ethernet-header-length-in-key_.patch
 ApplyOptionalPatch 0788-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
+ApplyOptionalPatch 0789-scsi-scsi_transport_fc-Widen-FPIN-pname-walker-count.patch
+ApplyOptionalPatch 0790-drm-amd-display-Use-krealloc_array-in-dal_vector_res.patch
+ApplyOptionalPatch 0791-netfilter-nf_conntrack-use-get_unaligned_be32-in-tcp.patch
+ApplyOptionalPatch 0792-drm-i915-gem-Fix-phys-BO-pread-pwrite-with-offset.patch
+ApplyOptionalPatch 0793-net-ip_gre-require-CAP_NET_ADMIN-in-the-device-netns.patch
+ApplyOptionalPatch 0794-net-iucv-fix-use-after-free-of-a-severed-iucv_path.patch
+ApplyOptionalPatch 0795-netfilter-nf_conntrack_sip-widen-NAT-rewrite-delta-t.patch
+ApplyOptionalPatch 0796-vxlan-require-CAP_NET_ADMIN-in-the-device-netns-for-.patch
+ApplyOptionalPatch 0797-workqueue-Rename-__cancel_work_timer-to-__cancel_tim.patch
+ApplyOptionalPatch 0798-workqueue-Reorganize-flush-and-cancel-_sync-function.patch
+ApplyOptionalPatch 0799-workqueue-Use-variable-name-irq_flags-for-saving-loc.patch
+ApplyOptionalPatch 0800-workqueue-Introduce-work_cancel_flags.patch
+ApplyOptionalPatch 0801-workqueue-Clean-up-enum-work_bits-and-related-consta.patch
+ApplyOptionalPatch 0802-workqueue-Factor-out-work_grab_pending-from-__cancel.patch
+ApplyOptionalPatch 0803-workqueue-Remove-clear_work_data.patch
+ApplyOptionalPatch 0804-workqueue-Make-flags-handling-consistent-across-set_.patch
+ApplyOptionalPatch 0805-workqueue-Preserve-OFFQ-bits-in-cancel-_sync-paths.patch
+ApplyOptionalPatch 0806-workqueue-Implement-disable-enable-for-delayed-work-.patch
+ApplyOptionalPatch 0807-workqueue-Fix-UBSAN-subtraction-overflow-error-in-sh.patch
+ApplyOptionalPatch 0808-workqueue-Remove-WORK_OFFQ_CANCELING.patch
+ApplyOptionalPatch 0809-tcp-fastopen-note-that-a-child-socket-was-created.patch
+ApplyOptionalPatch 0810-tcp-fix-request_sock-use-after-free-during-Fast-Open.patch
+ApplyOptionalPatch 0811-tcp-Do-not-allow-buggy-transitions-between-ehash-and.patch
+ApplyOptionalPatch 0812-tcp-Set-unhashed_state-in-inet_twsk_hashdance_schedu.patch
+ApplyOptionalPatch 0813-tcp-do-not-resurrect-a-former-listener-with-SO_ATTAC.patch
+ApplyOptionalPatch 0814-ipv6-Remove-IPV6_ADDRFORM.patch
+ApplyOptionalPatch 0815-netfilter-nf_tables-prevent-nf_skb_duplicated-corrup.patch
+ApplyOptionalPatch 0816-tcp-Fix-the-SO_REUSEPORT-bind-cache-admitting-a-conf.patch
+ApplyOptionalPatch 0817-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
+ApplyOptionalPatch 0818-blk-mq-set-up-a-queue-under-tag_list_lock.patch
+ApplyOptionalPatch 0819-smb-client-let-smbd_destroy-call-disable_work_sync-i.patch
+ApplyOptionalPatch 0820-espintcp-Fix-race-condition-in-espintcp_close.patch
+ApplyOptionalPatch 0821-tls-Fix-race-condition-in-tls_sw_cancel_work_tx.patch
+ApplyOptionalPatch 0822-enic-fix-tx_hang_reset-use-after-free-on-device-remo.patch
+ApplyOptionalPatch 0823-netpoll-fix-a-use-after-free-on-shutdown-path.patch
+ApplyOptionalPatch 0824-xfrm-prevent-policy_hthresh.work-from-racing-with-ne.patch
+ApplyOptionalPatch 0825-rbd-eliminate-a-race-in-lock_dwork-draining-on-unmap.patch
+ApplyOptionalPatch 0826-Bluetooth-hci_conn-Use-disable_delayed_work_sync.patch
+ApplyOptionalPatch 0827-Input-alps-fix-use-after-free-bugs-caused-by-dev3_re.patch
+ApplyOptionalPatch 0828-net-usb-ipheth-fix-carrier_work-UAF-on-disconnect.patch
+ApplyOptionalPatch 0829-media-cec-cec-adap-always-cancel-work-in-cec_transmi.patch
+ApplyOptionalPatch 0830-media-cec-disable-delayed-work-before-freeing-an-int.patch
+ApplyOptionalPatch 0831-netfilter-ipset-make-sure-gc-is-properly-stopped.patch
 
 # END OF PATCH APPLICATIONS
 
@@ -5194,6 +5281,51 @@ fi
 #
 #
 %changelog
+* Mon Dec 14 2026 Jonathan Maple <jmaple@ciq.com> - 5.14.0-284.30.1+48.1.el9_2_ciq
+- netfilter: ipset: make sure gc is properly stopped (Hailey Mothershead) [ciqres] {CVE-2026-72434}
+- media: cec: disable delayed work before freeing an interrupted transmit (Hailey Mothershead) [ciqres] {CVE-2026-89899}
+- media: cec: cec-adap: always cancel work in cec_transmit_msg_fh (Hailey Mothershead) [ciqres] {CVE-2026-89899}
+- net: usb: ipheth: fix carrier_work UAF on disconnect (Hailey Mothershead) [ciqres] {CVE-2026-74677}
+- Input: alps - fix use-after-free bugs caused by dev3_register_work (Hailey Mothershead) [ciqres] {CVE-2025-68822}
+- Bluetooth: hci_conn: Use disable_delayed_work_sync (Hailey Mothershead) [ciqres] {CVE-2024-56591}
+- rbd: eliminate a race in lock_dwork draining on unmap (Hailey Mothershead) [ciqres] {CVE-2026-64112}
+- xfrm: prevent policy_hthresh.work from racing with netns teardown (Hailey Mothershead) [ciqres] {CVE-2026-31516}
+- netpoll: fix a use-after-free on shutdown path (Hailey Mothershead) [ciqres] {CVE-2026-64424}
+- enic: fix tx_hang_reset use-after-free on device removal (Hailey Mothershead) [ciqres] {CVE-2026-74725}
+- tls: Fix race condition in tls_sw_cancel_work_tx() (Hailey Mothershead) [ciqres] {CVE-2026-23240}
+- espintcp: Fix race condition in espintcp_close() (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- smb: client: let smbd_destroy() call disable_work_sync(&info->post_send_credits_work) (Hailey Mothershead) [ciqres] {CVE-2025-39932}
+- blk-mq: set up a queue under tag_list_lock (Hailey Mothershead) [ciqres] {CVE-2026-139120}
+- netfilter: nf_conntrack: avoid truncating IPv6 nexthdr offset (Hailey Mothershead) [ciqres] {CVE-2026-139281}
+- tcp: Fix the SO_REUSEPORT bind cache admitting a conflicting socket (Shreeya Patel) [ciqres] {CVE-2026-143532}
+- netfilter: nf_tables: prevent nf_skb_duplicated corruption (CIQ Kernel Automation) [ciqres] {CVE-2024-49952}
+- ipv6: Remove IPV6_ADDRFORM. (Brett Mastbergen) [ciqres] {CVE-2026-143466}
+- tcp: do not resurrect a former listener with SO_ATTACH_REUSEPORT_[CE]BPF (Brett Mastbergen) [ciqres] {CVE-2026-143203}
+- tcp: Set unhashed_state in inet_twsk_hashdance_schedule(). (Brett Mastbergen) [ciqres] {CVE-2026-143204}
+- tcp: Do not allow buggy transitions between ehash and lhash2. (Brett Mastbergen) [ciqres] {CVE-2026-143204}
+- tcp: fix request_sock use-after-free during Fast Open accept() (Shreeya Patel) [ciqres] {CVE-2026-143150}
+- tcp: fastopen: note that a child socket was created (Shreeya Patel) [ciqres] {CVE-2026-143150}
+- workqueue: Remove WORK_OFFQ_CANCELING (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Fix UBSAN 'subtraction overflow' error in shift_and_mask() (Hailey Mothershead) [ciqres] {CVE-2024-44981}
+- workqueue: Implement disable/enable for (delayed) work items (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Preserve OFFQ bits in cancel[_sync] paths (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Make @flags handling consistent across set_work_data() and friends (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Remove clear_work_data() (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Factor out work_grab_pending() from __cancel_work_sync() (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Clean up enum work_bits and related constants (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Introduce work_cancel_flags (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Use variable name irq_flags for saving local irq flags (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Reorganize flush and cancel[_sync] functions (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- workqueue: Rename __cancel_work_timer() to __cancel_timer_sync() (Hailey Mothershead) [ciqres] {CVE-2026-23239}
+- vxlan: require CAP_NET_ADMIN in the device netns for changelink (CIQ Kernel Automation) [ciqres] {CVE-2026-68432}
+- netfilter: nf_conntrack_sip: widen NAT rewrite delta to s32 in sip_help_tcp() (CIQ Kernel Automation) [ciqres] {CVE-2026-74569}
+- net/iucv: fix use-after-free of a severed iucv_path (CIQ Kernel Automation) [ciqres] {CVE-2026-68140}
+- net: ip_gre: require CAP_NET_ADMIN in the device netns for changelink (CIQ Kernel Automation) [ciqres] {CVE-2026-63829}
+- drm/i915/gem: Fix phys BO pread/pwrite with offset (CIQ Kernel Automation) [ciqres] {CVE-2026-53356}
+- netfilter: nf_conntrack: use get_unaligned_be32() in tcp_sack() (CIQ Kernel Automation) [ciqres] {CVE-2026-97417}
+- drm/amd/display: Use krealloc_array() in dal_vector_reserve() (CIQ Kernel Automation) [ciqres] {CVE-2026-53329}
+- scsi: scsi_transport_fc: Widen FPIN pname walker counter to u32 (CIQ Kernel Automation) [ciqres] {CVE-2026-63889}
+
 * Fri Nov 27 2026 Shreeya Patel <spatel@ciq.com> - 5.14.0-284.30.1+47.1.el9_2_ciq
 - netfilter: ipset: fix refcount race between list:set GC and swap (Brett Mastbergen) [ciqres] {CVE-2026-74748}
 - net/openvswitch: check Ethernet header length in key_extract() (Brett Mastbergen) [ciqres] {CVE-2026-74701}

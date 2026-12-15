@@ -1,0 +1,51 @@
+From 342b4082b62211dc1d76f9a224a01740894eef4e Mon Sep 17 00:00:00 2001
+From: Hailey Mothershead <hmothershead@ciq.com>
+Date: Tue, 17 Nov 2026 07:59:11 -0800
+Subject: [PATCH] enic: fix tx_hang_reset use-after-free on device removal
+
+jira VULN-205195
+cve CVE-2026-74725
+commit-author Satish Kharat <satishkh@cisco.com>
+commit ec680ea4ba1bca92a767fb7e7869758bfdd886e3
+
+enic_remove() cancels the reset and change_mtu_work items but does not
+cancel tx_hang_reset. A TX timeout that fires while the device is being
+removed can schedule enic_tx_hang_reset() so that it runs after
+free_netdev(), resulting in a use-after-free.
+
+cancel_work_sync() alone is not sufficient here: the still-live watchdog
+and notify paths can re-schedule these work items in the window between
+the cancel and unregister_netdev(). Use disable_work_sync(), which
+cancels the work and blocks any subsequent schedule_work() from
+requeuing it, and apply it to the reset and change_mtu_work items as
+well so the same requeue race is closed for all teardown work.
+
+Fixes: 937317c7c109 ("enic: do hang reset only in case of tx timeout")
+	Signed-off-by: Satish Kharat <satishkh@cisco.com>
+Link: https://patch.msgid.link/20260728062730.2394873-1-satishkh@cisco.com
+	Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+(cherry picked from commit ec680ea4ba1bca92a767fb7e7869758bfdd886e3)
+Signed-off-by: Hailey Mothershead <hmothershead@ciq.com>
+---
+ drivers/net/ethernet/cisco/enic/enic_main.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/ethernet/cisco/enic/enic_main.c b/drivers/net/ethernet/cisco/enic/enic_main.c
+index f6c0a37cc89e5..b73796f8dbeaa 100644
+--- a/drivers/net/ethernet/cisco/enic/enic_main.c
++++ b/drivers/net/ethernet/cisco/enic/enic_main.c
+@@ -3016,8 +3016,9 @@ static void enic_remove(struct pci_dev *pdev)
+ 	if (netdev) {
+ 		struct enic *enic = netdev_priv(netdev);
+ 
+-		cancel_work_sync(&enic->reset);
+-		cancel_work_sync(&enic->change_mtu_work);
++		disable_work_sync(&enic->reset);
++		disable_work_sync(&enic->tx_hang_reset);
++		disable_work_sync(&enic->change_mtu_work);
+ 		unregister_netdev(netdev);
+ 		enic_dev_deinit(enic);
+ 		vnic_dev_close(enic->vdev);
+-- 
+2.52.1
+
