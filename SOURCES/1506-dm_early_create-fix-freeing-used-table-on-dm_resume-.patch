@@ -1,0 +1,41 @@
+From 452f5fac8e9f58d76485c8df92c9ecbfea556b1e Mon Sep 17 00:00:00 2001
+From: CIQ Kernel Automation <ciq_kernel_automation@ciq.com>
+Date: Mon, 30 Nov 2026 06:22:51 +0000
+Subject: [PATCH] dm_early_create: fix freeing used table on dm_resume failure
+
+jira VULN-200601
+cve CVE-2026-72102
+commit-author Mikulas Patocka <mpatocka@redhat.com>
+commit 366665416f20527ff7cad548a32d1ddf23195740
+
+If dm_resume fails, the kernel attempts to free table with
+dm_table_destroy, but the table was already instantiated with
+dm_swap_table. This commit skips the call to dm_table_destroy in this
+case.
+
+	Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
+Assisted-by: Claude:claude-opus-4.6
+Fixes: 6bbc923dfcf5 ("dm: add support to directly boot to a mapped device")
+	Cc: stable@vger.kernel.org
+(cherry picked from commit 366665416f20527ff7cad548a32d1ddf23195740)
+Signed-off-by: CIQ Kernel Automation <ciq_kernel_automation@ciq.com>
+---
+ drivers/md/dm-ioctl.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/md/dm-ioctl.c b/drivers/md/dm-ioctl.c
+index d51088980bea7..3abd1ef0538bf 100644
+--- a/drivers/md/dm-ioctl.c
++++ b/drivers/md/dm-ioctl.c
+@@ -2334,7 +2334,7 @@ int __init dm_early_create(struct dm_ioctl *dmi,
+ 	/* resume device */
+ 	r = dm_resume(md);
+ 	if (r)
+-		goto err_destroy_table;
++		goto err_hash_remove;
+ 
+ 	DMINFO("%s (%s) is ready", md->disk->disk_name, dmi->name);
+ 	dm_put(md);
+-- 
+2.52.1
+

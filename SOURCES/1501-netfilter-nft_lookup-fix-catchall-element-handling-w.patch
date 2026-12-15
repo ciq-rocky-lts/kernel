@@ -1,0 +1,66 @@
+From ff035c66ae5e5177475cec650c91b67ad103d3b4 Mon Sep 17 00:00:00 2001
+From: Jori Koolstra <jkoolstra@xs4all.nl>
+Date: Mon, 16 Nov 2026 08:56:14 -0500
+Subject: [PATCH] netfilter: nft_lookup: fix catchall element handling with
+ inverted lookups
+
+jira VULN-201847
+cve CVE-2026-72320
+commit-author Tamaki Yanagawa <ty@000ty.net>
+commit e6107a4c74b54cb33e3bce162a63048ae5a6b198
+upstream-diff Adjusted for the bool + out-param nft_set_do_lookup()
+    API, since upstream commit 17a20e09f086 ("netfilter: nft_set: remove
+    one argument from lookup and update functions") is not present in this
+    tree.
+    Keep the bool return as the hit signal rather than testing ext, since
+    backends such as nft_set_bitmap report a hit without setting ext.
+
+nft_lookup_eval() decides whether a lookup matched (`found`) from the
+direct set lookup and priv->invert before falling back to the
+catchall element used by interval sets (e.g. nft_set_rbtree) for the
+open-ended default range. Since `found` is never recomputed after
+`ext` is replaced by the catchall lookup, inverted lookups
+(NFT_LOOKUP_F_INV, "!= @set") can wrongly match or wrongly skip the
+catchall element, producing the wrong verdict. Fold the catchall
+lookup into `ext` before computing `found`, matching the order
+already used by nft_objref_map_eval().
+
+Fixes: aaa31047a6d2 ("netfilter: nftables: add catch-all set element support")
+	Signed-off-by: Tamaki Yanagawa <ty@000ty.net>
+Assisted-by: Claude:claude-sonnet-5
+	Signed-off-by: Florian Westphal <fw@strlen.de>
+(cherry picked from commit e6107a4c74b54cb33e3bce162a63048ae5a6b198)
+Signed-off-by: Jori Koolstra <jkoolstra@xs4all.nl>
+---
+ net/netfilter/nft_lookup.c | 13 +++++++------
+ 1 file changed, 7 insertions(+), 6 deletions(-)
+
+diff --git a/net/netfilter/nft_lookup.c b/net/netfilter/nft_lookup.c
+index 338b793018936..e5c382e710a72 100644
+--- a/net/netfilter/nft_lookup.c
++++ b/net/netfilter/nft_lookup.c
+@@ -65,14 +65,15 @@ void nft_lookup_eval(const struct nft_expr *expr,
+ 	const struct net *net = nft_net(pkt);
+ 	bool found;
+ 
+-	found =	nft_set_do_lookup(net, set, &regs->data[priv->sreg], &ext) ^
+-				  priv->invert;
++	found = nft_set_do_lookup(net, set, &regs->data[priv->sreg], &ext);
+ 	if (!found) {
+ 		ext = nft_set_catchall_lookup(net, set);
+-		if (!ext) {
+-			regs->verdict.code = NFT_BREAK;
+-			return;
+-		}
++		found = !!ext;
++	}
++
++	if (!(found ^ priv->invert)) {
++		regs->verdict.code = NFT_BREAK;
++		return;
+ 	}
+ 
+ 	if (ext) {
+-- 
+2.52.1
+

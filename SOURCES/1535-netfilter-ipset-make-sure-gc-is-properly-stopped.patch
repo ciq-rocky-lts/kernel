@@ -1,0 +1,40 @@
+From c8cf4246b7e13cbc2586e58bb4d88b76414410de Mon Sep 17 00:00:00 2001
+From: Hailey Mothershead <hmothershead@ciq.com>
+Date: Wed, 2 Dec 2026 19:55:27 -0800
+Subject: [PATCH] netfilter: ipset: make sure gc is properly stopped
+
+jira VULN-202505
+cve CVE-2026-72434
+commit-author Jozsef Kadlecsik <kadlec@netfilter.org>
+commit 4a597a87e2e2f608edb6be2c510dc826b4fdfb53
+
+Sashiko noticed that when destroying a set,
+cancel_delayed_work_sync() was called while gc
+calls queue_delayed_work() unconditionally which
+can lead not to properly shutting down the gc.
+
+Fixes: f66ee0410b1c ("netfilter: ipset: Fix "INFO: rcu detected stall in hash_xxx" reports")
+	Signed-off-by: Jozsef Kadlecsik <kadlec@netfilter.org>
+	Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+(cherry picked from commit 4a597a87e2e2f608edb6be2c510dc826b4fdfb53)
+Signed-off-by: Hailey Mothershead <hmothershead@ciq.com>
+---
+ net/netfilter/ipset/ip_set_hash_gen.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/net/netfilter/ipset/ip_set_hash_gen.h b/net/netfilter/ipset/ip_set_hash_gen.h
+index eba7d409beeea..ca50029555717 100644
+--- a/net/netfilter/ipset/ip_set_hash_gen.h
++++ b/net/netfilter/ipset/ip_set_hash_gen.h
+@@ -591,7 +591,7 @@ mtype_cancel_gc(struct ip_set *set)
+ 	struct htype *h = set->data;
+ 
+ 	if (SET_WITH_TIMEOUT(set))
+-		cancel_delayed_work_sync(&h->gc.dwork);
++		disable_delayed_work_sync(&h->gc.dwork);
+ }
+ 
+ static int
+-- 
+2.52.1
+

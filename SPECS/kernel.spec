@@ -171,7 +171,7 @@ Summary: The Linux kernel
 # This is needed to do merge window version magic
 %define patchlevel 14
 
-%define ciq_patch_version 29
+%define ciq_patch_version 30
 %define ciq_build_id 1
 %define ciq_patch_build_str +%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el9_6_ciq
@@ -1501,6 +1501,62 @@ Patch1000488: 1488-net-openvswitch-check-Ethernet-header-length-in-key_.patch
 Patch1000489: 1489-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
 Patch1000490: 1490-xsk-require-at-least-16-bytes-of-TX-metadata.patch
 Patch1000491: 1491-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
+#CIQ Patch Version: 570.60.1+30.1.el9_6_ciq
+Patch1000492: 1492-sctp-validate-stream-count-in-sctp_process_strreset_.patch
+Patch1000493: 1493-bonding-alb-re-check-primary_is_promisc-under-RTNL-i.patch
+Patch1000494: 1494-nexthop-initialize-extack-in-nh_res_bucket_migrate.patch
+Patch1000495: 1495-netfilter-nft_payload-fix-mask-build-for-partial-fie.patch
+Patch1000496: 1496-net-sched-act_ct-Only-release-RCU-read-lock-after-ct.patch
+Patch1000497: 1497-net-sched-act_tunnel_key-Defer-dst_release-to-RCU-ca.patch
+Patch1000498: 1498-wifi-cfg80211-use-wiphy-work-for-socket-owner-autodi.patch
+Patch1000499: 1499-wifi-mac80211-defer-link-RX-stats-percpu-free-to-RCU.patch
+Patch1000500: 1500-ASoC-SOF-ipc3-control-Fix-heap-overflow-in-bytes_ext.patch
+Patch1000501: 1501-netfilter-nft_lookup-fix-catchall-element-handling-w.patch
+Patch1000502: 1502-svcrdma-Validate-Read-chunk-positions-before-reconst.patch
+Patch1000503: 1503-NFSD-Prevent-client-use-after-free-during-blocked-lo.patch
+Patch1000504: 1504-SUNRPC-Zero-rpc_gss_wire_cred-at-svcauth_gss_decode_.patch
+Patch1000505: 1505-Bluetooth-l2cap-Add-missing-chan-lock-in-l2cap_ecred.patch
+Patch1000506: 1506-dm_early_create-fix-freeing-used-table-on-dm_resume-.patch
+Patch1000507: 1507-nvme-ioctl-check-SUBMIT_IO-with-nvme_cmd_allowed.patch
+Patch1000508: 1508-nvme-tcp-fix-host-memory-disclosure-on-R2T-for-a-rea.patch
+Patch1000509: 1509-dm-integrity-don-t-increment-hash_offset-twice.patch
+Patch1000510: 1510-net-iucv-filter-frames-in-afiucv_hs_rcv-by-ingress-d.patch
+Patch1000511: 1511-tcp-fastopen-note-that-a-child-socket-was-created.patch
+Patch1000512: 1512-tcp-fix-request_sock-use-after-free-during-Fast-Open.patch
+Patch1000513: 1513-tcp-Do-not-allow-buggy-transitions-between-ehash-and.patch
+Patch1000514: 1514-tcp-Set-unhashed_state-in-inet_twsk_hashdance_schedu.patch
+Patch1000515: 1515-tcp-do-not-resurrect-a-former-listener-with-SO_ATTAC.patch
+Patch1000516: 1516-ipv6-Remove-IPV6_ADDRFORM.patch
+Patch1000517: 1517-bpf-Free-reuseport-cBPF-prog-after-RCU-grace-period.patch
+Patch1000518: 1518-vsock-vmci-fix-UAF-when-peer-resets-connection-durin.patch
+Patch1000519: 1519-crypto-ecc-Fix-carry-overflow-in-vli-multiplication.patch
+Patch1000520: 1520-scsi-target-core-Fix-iSCSI-ISID-use-after-free-in-RE.patch
+Patch1000521: 1521-nvme-tcp-reject-a-read-that-transferred-too-few-byte.patch
+Patch1000522: 1522-scsi-target-iscsi-Reserve-a-terminator-byte-for-the-.patch
+Patch1000523: 1523-futex-Prevent-rcuwait-use-after-free-during-requeue-.patch
+Patch1000524: 1524-drm-vmwgfx-Erase-the-detached-resource-entry-on-reso.patch
+Patch1000525: 1525-tcp-Fix-the-SO_REUSEPORT-bind-cache-admitting-a-conf.patch
+Patch1000526: 1526-workqueue-Remove-WORK_OFFQ_CANCELING.patch
+Patch1000527: 1527-smb-client-let-smbd_destroy-call-disable_work_sync-i.patch
+Patch1000528: 1528-tls-Fix-race-condition-in-tls_sw_cancel_work_tx.patch
+Patch1000529: 1529-enic-fix-tx_hang_reset-use-after-free-on-device-remo.patch
+Patch1000530: 1530-netpoll-fix-a-use-after-free-on-shutdown-path.patch
+Patch1000531: 1531-xfrm-prevent-policy_hthresh.work-from-racing-with-ne.patch
+Patch1000532: 1532-rbd-eliminate-a-race-in-lock_dwork-draining-on-unmap.patch
+Patch1000533: 1533-Input-alps-fix-use-after-free-bugs-caused-by-dev3_re.patch
+Patch1000534: 1534-media-cec-disable-delayed-work-before-freeing-an-int.patch
+Patch1000535: 1535-netfilter-ipset-make-sure-gc-is-properly-stopped.patch
+Patch1000536: 1536-net-usb-ipheth-fix-carrier_work-UAF-on-disconnect.patch
+Patch1000537: 1537-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
+Patch1000538: 1538-blk-mq-set-up-a-queue-under-tag_list_lock.patch
+Patch1000539: 1539-RDMA-mana-Remove-user-triggerable-WARN_ON-in-mana_ib.patch
+Patch1000540: 1540-memfd-deny-writeable-mappings-when-implying-SEAL_WRI.patch
+Patch1000541: 1541-drm-amdgpu-fix-amdgpu_hmm_range_get_pages.patch
+Patch1000542: 1542-drm-amdgpu-drop-retry-loop-in-amdgpu_hmm_range_get_p.patch
+Patch1000543: 1543-dm-verity-fix-buffer-overflow-in-FEC-calculation.patch
+Patch1000544: 1544-userfaultfd-prevent-registration-of-special-VMAs.patch
+Patch1000545: 1545-x86-mm-Add-missing-saved-dirty-bit-to-page-protectio.patch
+Patch1000546: 1546-KVM-x86-Unconditionally-reset-MMU-context-when-emula.patch
 
 # END OF PATCH DEFINITIONS
 
@@ -2754,6 +2810,61 @@ ApplyOptionalPatch 1488-net-openvswitch-check-Ethernet-header-length-in-key_.pat
 ApplyOptionalPatch 1489-netfilter-ipset-fix-refcount-race-between-list-set-G.patch
 ApplyOptionalPatch 1490-xsk-require-at-least-16-bytes-of-TX-metadata.patch
 ApplyOptionalPatch 1491-net-sched-cls_u32-validate-offshift-to-prevent-shift.patch
+ApplyOptionalPatch 1492-sctp-validate-stream-count-in-sctp_process_strreset_.patch
+ApplyOptionalPatch 1493-bonding-alb-re-check-primary_is_promisc-under-RTNL-i.patch
+ApplyOptionalPatch 1494-nexthop-initialize-extack-in-nh_res_bucket_migrate.patch
+ApplyOptionalPatch 1495-netfilter-nft_payload-fix-mask-build-for-partial-fie.patch
+ApplyOptionalPatch 1496-net-sched-act_ct-Only-release-RCU-read-lock-after-ct.patch
+ApplyOptionalPatch 1497-net-sched-act_tunnel_key-Defer-dst_release-to-RCU-ca.patch
+ApplyOptionalPatch 1498-wifi-cfg80211-use-wiphy-work-for-socket-owner-autodi.patch
+ApplyOptionalPatch 1499-wifi-mac80211-defer-link-RX-stats-percpu-free-to-RCU.patch
+ApplyOptionalPatch 1500-ASoC-SOF-ipc3-control-Fix-heap-overflow-in-bytes_ext.patch
+ApplyOptionalPatch 1501-netfilter-nft_lookup-fix-catchall-element-handling-w.patch
+ApplyOptionalPatch 1502-svcrdma-Validate-Read-chunk-positions-before-reconst.patch
+ApplyOptionalPatch 1503-NFSD-Prevent-client-use-after-free-during-blocked-lo.patch
+ApplyOptionalPatch 1504-SUNRPC-Zero-rpc_gss_wire_cred-at-svcauth_gss_decode_.patch
+ApplyOptionalPatch 1505-Bluetooth-l2cap-Add-missing-chan-lock-in-l2cap_ecred.patch
+ApplyOptionalPatch 1506-dm_early_create-fix-freeing-used-table-on-dm_resume-.patch
+ApplyOptionalPatch 1507-nvme-ioctl-check-SUBMIT_IO-with-nvme_cmd_allowed.patch
+ApplyOptionalPatch 1508-nvme-tcp-fix-host-memory-disclosure-on-R2T-for-a-rea.patch
+ApplyOptionalPatch 1509-dm-integrity-don-t-increment-hash_offset-twice.patch
+ApplyOptionalPatch 1510-net-iucv-filter-frames-in-afiucv_hs_rcv-by-ingress-d.patch
+ApplyOptionalPatch 1511-tcp-fastopen-note-that-a-child-socket-was-created.patch
+ApplyOptionalPatch 1512-tcp-fix-request_sock-use-after-free-during-Fast-Open.patch
+ApplyOptionalPatch 1513-tcp-Do-not-allow-buggy-transitions-between-ehash-and.patch
+ApplyOptionalPatch 1514-tcp-Set-unhashed_state-in-inet_twsk_hashdance_schedu.patch
+ApplyOptionalPatch 1515-tcp-do-not-resurrect-a-former-listener-with-SO_ATTAC.patch
+ApplyOptionalPatch 1516-ipv6-Remove-IPV6_ADDRFORM.patch
+ApplyOptionalPatch 1517-bpf-Free-reuseport-cBPF-prog-after-RCU-grace-period.patch
+ApplyOptionalPatch 1518-vsock-vmci-fix-UAF-when-peer-resets-connection-durin.patch
+ApplyOptionalPatch 1519-crypto-ecc-Fix-carry-overflow-in-vli-multiplication.patch
+ApplyOptionalPatch 1520-scsi-target-core-Fix-iSCSI-ISID-use-after-free-in-RE.patch
+ApplyOptionalPatch 1521-nvme-tcp-reject-a-read-that-transferred-too-few-byte.patch
+ApplyOptionalPatch 1522-scsi-target-iscsi-Reserve-a-terminator-byte-for-the-.patch
+ApplyOptionalPatch 1523-futex-Prevent-rcuwait-use-after-free-during-requeue-.patch
+ApplyOptionalPatch 1524-drm-vmwgfx-Erase-the-detached-resource-entry-on-reso.patch
+ApplyOptionalPatch 1525-tcp-Fix-the-SO_REUSEPORT-bind-cache-admitting-a-conf.patch
+ApplyOptionalPatch 1526-workqueue-Remove-WORK_OFFQ_CANCELING.patch
+ApplyOptionalPatch 1527-smb-client-let-smbd_destroy-call-disable_work_sync-i.patch
+ApplyOptionalPatch 1528-tls-Fix-race-condition-in-tls_sw_cancel_work_tx.patch
+ApplyOptionalPatch 1529-enic-fix-tx_hang_reset-use-after-free-on-device-remo.patch
+ApplyOptionalPatch 1530-netpoll-fix-a-use-after-free-on-shutdown-path.patch
+ApplyOptionalPatch 1531-xfrm-prevent-policy_hthresh.work-from-racing-with-ne.patch
+ApplyOptionalPatch 1532-rbd-eliminate-a-race-in-lock_dwork-draining-on-unmap.patch
+ApplyOptionalPatch 1533-Input-alps-fix-use-after-free-bugs-caused-by-dev3_re.patch
+ApplyOptionalPatch 1534-media-cec-disable-delayed-work-before-freeing-an-int.patch
+ApplyOptionalPatch 1535-netfilter-ipset-make-sure-gc-is-properly-stopped.patch
+ApplyOptionalPatch 1536-net-usb-ipheth-fix-carrier_work-UAF-on-disconnect.patch
+ApplyOptionalPatch 1537-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
+ApplyOptionalPatch 1538-blk-mq-set-up-a-queue-under-tag_list_lock.patch
+ApplyOptionalPatch 1539-RDMA-mana-Remove-user-triggerable-WARN_ON-in-mana_ib.patch
+ApplyOptionalPatch 1540-memfd-deny-writeable-mappings-when-implying-SEAL_WRI.patch
+ApplyOptionalPatch 1541-drm-amdgpu-fix-amdgpu_hmm_range_get_pages.patch
+ApplyOptionalPatch 1542-drm-amdgpu-drop-retry-loop-in-amdgpu_hmm_range_get_p.patch
+ApplyOptionalPatch 1543-dm-verity-fix-buffer-overflow-in-FEC-calculation.patch
+ApplyOptionalPatch 1544-userfaultfd-prevent-registration-of-special-VMAs.patch
+ApplyOptionalPatch 1545-x86-mm-Add-missing-saved-dirty-bit-to-page-protectio.patch
+ApplyOptionalPatch 1546-KVM-x86-Unconditionally-reset-MMU-context-when-emula.patch
 
 # END OF PATCH APPLICATIONS
 
@@ -4870,6 +4981,63 @@ fi
 #
 #
 %changelog
+* Mon Dec 14 2026 Jonathan Maple <jmaple@ciq.com> - 5.14.0-570.60.1+30.1.el9_6_ciq
+- KVM: x86: Unconditionally reset MMU context when emulating INIT (CIQ Kernel Automation) [ciqres] {CVE-2026-99312}
+- x86/mm: Add missing saved dirty bit to page protection change mask (Thomas Lopatic) [ciqres]
+- userfaultfd: prevent registration of special VMAs (Brett Mastbergen) [ciqres] {CVE-2026-68166}
+- dm-verity: fix buffer overflow in FEC calculation (Brett Mastbergen) [ciqres] {CVE-2026-72098}
+- drm/amdgpu: drop retry loop in amdgpu_hmm_range_get_pages (Brett Mastbergen) [ciqres] {CVE-2026-63879}
+- drm/amdgpu: fix amdgpu_hmm_range_get_pages (Brett Mastbergen) [ciqres] {CVE-2026-63879}
+- memfd: deny writeable mappings when implying SEAL_WRITE (Brett Mastbergen) [ciqres] {CVE-2026-63952}
+- RDMA/mana: Remove user triggerable WARN_ON() in mana_ib_create_qp_rss() (Brett Mastbergen) [ciqres] {CVE-2026-46117}
+- blk-mq: set up a queue under tag_list_lock (Hailey Mothershead) [ciqres] {CVE-2026-139120}
+- netfilter: nf_conntrack: avoid truncating IPv6 nexthdr offset (Hailey Mothershead) [ciqres] {CVE-2026-139281}
+- net: usb: ipheth: fix carrier_work UAF on disconnect (Hailey Mothershead) [ciqres] {CVE-2026-74677}
+- netfilter: ipset: make sure gc is properly stopped (Hailey Mothershead) [ciqres] {CVE-2026-72434}
+- media: cec: disable delayed work before freeing an interrupted transmit (Hailey Mothershead) [ciqres] {CVE-2026-89899}
+- Input: alps - fix use-after-free bugs caused by dev3_register_work (Hailey Mothershead) [ciqres] {CVE-2025-68822}
+- rbd: eliminate a race in lock_dwork draining on unmap (Hailey Mothershead) [ciqres] {CVE-2026-64112}
+- xfrm: prevent policy_hthresh.work from racing with netns teardown (Hailey Mothershead) [ciqres] {CVE-2026-31516}
+- netpoll: fix a use-after-free on shutdown path (Hailey Mothershead) [ciqres] {CVE-2026-64424}
+- enic: fix tx_hang_reset use-after-free on device removal (Hailey Mothershead) [ciqres] {CVE-2026-74725}
+- tls: Fix race condition in tls_sw_cancel_work_tx() (Hailey Mothershead) [ciqres] {CVE-2026-23240}
+- smb: client: let smbd_destroy() call disable_work_sync(&info->post_send_credits_work) (Hailey Mothershead) [ciqres] {CVE-2025-39932}
+- workqueue: Remove WORK_OFFQ_CANCELING (Hailey Mothershead) [ciqres] {CVE-2026-64112}
+- tcp: Fix the SO_REUSEPORT bind cache admitting a conflicting socket (Shreeya Patel) [ciqres] {CVE-2026-143532}
+- drm/vmwgfx: Erase the detached resource entry on resource release (CIQ Kernel Automation) [ciqres] {CVE-2026-143638}
+- futex: Prevent rcuwait use-after-free during requeue PI (CIQ Kernel Automation) [ciqres] {CVE-2026-90003}
+- scsi: target: iscsi: Reserve a terminator byte for the login payload (CIQ Kernel Automation) [ciqres] {CVE-2026-90011}
+- nvme-tcp: reject a read that transferred too few bytes (CIQ Kernel Automation) [ciqres] {CVE-2026-89480}
+- scsi: target: core: Fix iSCSI ISID use-after-free in REGISTER AND MOVE (CIQ Kernel Automation) [ciqres] {CVE-2026-72083}
+- crypto: ecc - Fix carry overflow in vli multiplication (CIQ Kernel Automation) [ciqres] {CVE-2026-64313}
+- vsock/vmci: fix UAF when peer resets connection during handshake (CIQ Kernel Automation) [ciqres] {CVE-2026-64115}
+- bpf: Free reuseport cBPF prog after RCU grace period. (CIQ Kernel Automation) [ciqres] {CVE-2026-52910}
+- ipv6: Remove IPV6_ADDRFORM. (Brett Mastbergen) [ciqres] {CVE-2026-143466}
+- tcp: do not resurrect a former listener with SO_ATTACH_REUSEPORT_[CE]BPF (Brett Mastbergen) [ciqres] {CVE-2026-143203}
+- tcp: Set unhashed_state in inet_twsk_hashdance_schedule(). (Brett Mastbergen) [ciqres] {CVE-2026-143204}
+- tcp: Do not allow buggy transitions between ehash and lhash2. (Brett Mastbergen) [ciqres] {CVE-2026-143204}
+- tcp: fix request_sock use-after-free during Fast Open accept() (Shreeya Patel) [ciqres] {CVE-2026-143150}
+- tcp: fastopen: note that a child socket was created (Shreeya Patel) [ciqres] {CVE-2026-143150}
+- net/iucv: filter frames in afiucv_hs_rcv() by ingress device (CIQ Kernel Automation) [ciqres] {CVE-2026-81003}
+- dm-integrity: don't increment hash_offset twice (CIQ Kernel Automation) [ciqres] {CVE-2026-72099}
+- nvme-tcp: fix host memory disclosure on R2T for a read command (CIQ Kernel Automation) [ciqres] {CVE-2026-89481}
+- nvme/ioctl: check SUBMIT_IO with nvme_cmd_allowed() (CIQ Kernel Automation) [ciqres] {CVE-2026-90227}
+- dm_early_create: fix freeing used table on dm_resume failure (CIQ Kernel Automation) [ciqres] {CVE-2026-72102}
+- Bluetooth: l2cap: Add missing chan lock in l2cap_ecred_reconf_rsp (CIQ Kernel Automation) [ciqres] {CVE-2026-53071}
+- SUNRPC: Zero rpc_gss_wire_cred at svcauth_gss_decode_credbody() entry (Jori Koolstra) [ciqres] {CVE-2026-93207}
+- NFSD: Prevent client use-after-free during blocked-lock reaping (Jori Koolstra) [ciqres] {CVE-2026-90036}
+- svcrdma: Validate Read chunk positions before reconstruction (Jori Koolstra) [ciqres] {CVE-2026-89526}
+- netfilter: nft_lookup: fix catchall element handling with inverted lookups (Jori Koolstra) [ciqres] {CVE-2026-72320}
+- ASoC: SOF: ipc3-control: Fix heap overflow in bytes_ext put/get (Jori Koolstra) [ciqres] {CVE-2026-72262}
+- wifi: mac80211: defer link RX stats percpu free to RCU (Jori Koolstra) [ciqres] {CVE-2026-68409}
+- wifi: cfg80211: use wiphy work for socket owner autodisconnect (Jori Koolstra) [ciqres] {CVE-2026-68404}
+- net/sched: act_tunnel_key: Defer dst_release to RCU callback (Jori Koolstra) [ciqres] {CVE-2026-68377}
+- net/sched: act_ct: Only release RCU read lock after ct_ft (Jori Koolstra) [ciqres] {CVE-2026-46319}
+- netfilter: nft_payload: fix mask build for partial field offload (Brett Mastbergen) [ciqres] {CVE-2026-74579}
+- nexthop: initialize extack in nh_res_bucket_migrate() (Brett Mastbergen) [ciqres] {CVE-2026-64576}
+- bonding: alb: re-check primary_is_promisc under RTNL in bond_alb_monitor (Brett Mastbergen) [ciqres] {CVE-2026-74726}
+- sctp: validate stream count in sctp_process_strreset_inreq() (Brett Mastbergen) [ciqres] {CVE-2026-68315}
+
 * Mon Nov 30 2026 Hailey Mothershead <hmothershead@ciq.com> - 5.14.0-570.60.1+29.1.el9_6_ciq
 - net/sched: cls_u32: validate offshift to prevent shift-out-of-bounds (Brett Mastbergen) [ciqres] {CVE-2026-74544}
 - xsk: require at least 16 bytes of TX metadata (Brett Mastbergen) [ciqres] {CVE-2026-74710}

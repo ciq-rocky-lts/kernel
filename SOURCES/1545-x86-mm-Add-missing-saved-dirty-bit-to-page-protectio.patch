@@ -1,0 +1,50 @@
+From 79d4cd25c38602b13c03ae2d0c0d4e01d8c4d7f1 Mon Sep 17 00:00:00 2001
+From: Thomas Lopatic <tlopatic@aerospike.com>
+Date: Sat, 21 Feb 2026 19:15:24 +0100
+Subject: [PATCH] x86/mm: Add missing saved dirty bit to page protection change
+ mask
+
+jira SECO-823
+commit-author Thomas Lopatic <tlopatic@aerospike.com>
+commit -
+commit-source-sha 84909f916827c3a1f5651f30e087cdc062e25b01
+commit-source centos-stream-9
+
+Commit 4e3eaafe6715 ("x86/mm: Fix PAT bit missing from page protection
+modify mask") inadvertently dropped _PAGE_SAVED_DIRTY from the page
+protection change masks, _PAGE_CHG_MASK and _HPAGE_CHG_MASK.
+
+As a result, page protection changes may erroneously clear dirty bits in
+the page table.
+
+Add _PAGE_SAVED_DIRTY to the masks.
+
+Fixes: 4e3eaafe6715 ("x86/mm: Fix PAT bit missing from page protection modify mask")
+Signed-off-by: Thomas Lopatic <tlopatic@aerospike.com>
+(cherry picked from commit 84909f916827c3a1f5651f30e087cdc062e25b01)
+Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ arch/x86/include/asm/pgtable_types.h | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/arch/x86/include/asm/pgtable_types.h b/arch/x86/include/asm/pgtable_types.h
+index 863b4888164d8..efde5e08dd64a 100644
+--- a/arch/x86/include/asm/pgtable_types.h
++++ b/arch/x86/include/asm/pgtable_types.h
+@@ -145,9 +145,10 @@
+  * instance, and is *not* included in this mask since
+  * pte_modify() does modify it.
+  */
+-#define _COMMON_PAGE_CHG_MASK	(PTE_PFN_MASK | _PAGE_PCD | _PAGE_PWT |	       \
+-				 _PAGE_SPECIAL | _PAGE_ACCESSED | _PAGE_DIRTY |\
+-				 _PAGE_SOFT_DIRTY | _PAGE_DEVMAP | _PAGE_CC | \
++#define _COMMON_PAGE_CHG_MASK	(PTE_PFN_MASK | _PAGE_PCD | _PAGE_PWT |	\
++				 _PAGE_SPECIAL | _PAGE_ACCESSED |	\
++				 _PAGE_DIRTY_BITS | _PAGE_SOFT_DIRTY |	\
++				 _PAGE_DEVMAP | _PAGE_CC | 		\
+ 				 _PAGE_UFFD_WP)
+ #define _PAGE_CHG_MASK	(_COMMON_PAGE_CHG_MASK | _PAGE_PAT)
+ #define _HPAGE_CHG_MASK (_COMMON_PAGE_CHG_MASK | _PAGE_PSE | _PAGE_PAT_LARGE)
+-- 
+2.52.1
+
