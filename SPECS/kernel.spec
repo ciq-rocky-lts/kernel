@@ -45,7 +45,7 @@
 %define pkgrelease 372.32.1.el8_6
 
 # CIQ Versioning for the kernel
-%define ciq_patch_version 43
+%define ciq_patch_version 44
 %define ciq_build_id 1
 %define ciq_patch_build_str +%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el8_6_ciq
@@ -1329,6 +1329,19 @@ Patch0733: 0578-tcp-fix-request_sock-use-after-free-during-Fast-Open.patch
 Patch0734: 0579-tcp-Do-not-allow-buggy-transitions-between-ehash-and.patch
 Patch0735: 0580-tcp-Set-unhashed_state-in-inet_twsk_hashdance_schedu.patch
 Patch0736: 0581-ipv6-Remove-IPV6_ADDRFORM.patch
+#CIQ Patch Version: 372.32.1+44.1.el8_6_ciq
+Patch0737: 0582-tcp-Fix-the-SO_REUSEPORT-bind-cache-admitting-a-conf.patch
+Patch0738: 0583-Bluetooth-MGMT-validate-LTK-enc_size-on-load.patch
+Patch0739: 0584-skbuff-introduce-skb_pull_data.patch
+Patch0740: 0585-Bluetooth-RFCOMM-validate-skb-length-in-MCC-handlers.patch
+Patch0741: 0586-scsi-target-core-Fix-iSCSI-ISID-use-after-free-in-RE.patch
+Patch0742: 0587-net-iucv-filter-frames-in-afiucv_hs_rcv-by-ingress-d.patch
+Patch0743: 0588-scsi-target-iscsi-Reserve-a-terminator-byte-for-the-.patch
+Patch0744: 0589-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
+Patch0745: 0590-bpf-Free-reuseport-cBPF-prog-after-RCU-grace-period.patch
+Patch0746: 0591-tls-set-the-copy-cursor-before-cloning-plaintext.patch
+Patch0747: 0592-net-Consolidate-common-blackhole-dst-ops.patch
+Patch0748: 0593-net-bpf-Fix-ip6ip6-crash-with-collect_md-populated-s.patch
 
 # END OF PATCH DEFINITIONS
 
@@ -2632,6 +2645,18 @@ ApplyOptionalPatch 0578-tcp-fix-request_sock-use-after-free-during-Fast-Open.pat
 ApplyOptionalPatch 0579-tcp-Do-not-allow-buggy-transitions-between-ehash-and.patch
 ApplyOptionalPatch 0580-tcp-Set-unhashed_state-in-inet_twsk_hashdance_schedu.patch
 ApplyOptionalPatch 0581-ipv6-Remove-IPV6_ADDRFORM.patch
+ApplyOptionalPatch 0582-tcp-Fix-the-SO_REUSEPORT-bind-cache-admitting-a-conf.patch
+ApplyOptionalPatch 0583-Bluetooth-MGMT-validate-LTK-enc_size-on-load.patch
+ApplyOptionalPatch 0584-skbuff-introduce-skb_pull_data.patch
+ApplyOptionalPatch 0585-Bluetooth-RFCOMM-validate-skb-length-in-MCC-handlers.patch
+ApplyOptionalPatch 0586-scsi-target-core-Fix-iSCSI-ISID-use-after-free-in-RE.patch
+ApplyOptionalPatch 0587-net-iucv-filter-frames-in-afiucv_hs_rcv-by-ingress-d.patch
+ApplyOptionalPatch 0588-scsi-target-iscsi-Reserve-a-terminator-byte-for-the-.patch
+ApplyOptionalPatch 0589-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
+ApplyOptionalPatch 0590-bpf-Free-reuseport-cBPF-prog-after-RCU-grace-period.patch
+ApplyOptionalPatch 0591-tls-set-the-copy-cursor-before-cloning-plaintext.patch
+ApplyOptionalPatch 0592-net-Consolidate-common-blackhole-dst-ops.patch
+ApplyOptionalPatch 0593-net-bpf-Fix-ip6ip6-crash-with-collect_md-populated-s.patch
 
 
 # CIQ LTS patches:
@@ -4191,6 +4216,20 @@ fi
 #
 #
 %changelog
+* Fri Dec 18 2026 Shreeya Patel <spatel@ciq.com> - 4.18.0-372.32.1+44.1.el8_6_ciq
+- net, bpf: Fix ip6ip6 crash with collect_md populated skbs (Shreeya Patel) [ciqres]
+- net: Consolidate common blackhole dst ops (Shreeya Patel) [ciqres]
+- tls: set the copy cursor before cloning plaintext (Brett Mastbergen) [ciqres] {CVE-2026-145930}
+- bpf: Free reuseport cBPF prog after RCU grace period. (CIQ Kernel Automation) [ciqres] {CVE-2026-52910}
+- netfilter: nf_conntrack: avoid truncating IPv6 nexthdr offset (CIQ Kernel Automation) [ciqres] {CVE-2026-139281}
+- scsi: target: iscsi: Reserve a terminator byte for the login payload (CIQ Kernel Automation) [ciqres] {CVE-2026-90011}
+- net/iucv: filter frames in afiucv_hs_rcv() by ingress device (CIQ Kernel Automation) [ciqres] {CVE-2026-81003}
+- scsi: target: core: Fix iSCSI ISID use-after-free in REGISTER AND MOVE (CIQ Kernel Automation) [ciqres] {CVE-2026-72083}
+- Bluetooth: RFCOMM: validate skb length in MCC handlers (CIQ Kernel Automation) [ciqres] {CVE-2026-53254}
+- skbuff: introduce skb_pull_data (Brett Mastbergen) [ciqres] {CVE-2026-53254}
+- Bluetooth: MGMT: validate LTK enc_size on load (CIQ Kernel Automation) [ciqres] {CVE-2026-43020}
+- tcp: Fix the SO_REUSEPORT bind cache admitting a conflicting socket (Shreeya Patel) [ciqres] {CVE-2026-143532}
+
 * Fri Dec 11 2026 Brett Mastbergen <bmastbergen@ciq.com> - 4.18.0-372.32.1+43.1.el8_6_ciq
 - ipv6: Remove IPV6_ADDRFORM. (Brett Mastbergen) [ciqres] {CVE-2026-143466}
 - tcp: Set unhashed_state in inet_twsk_hashdance_schedule(). (Brett Mastbergen) [ciqres] {CVE-2026-143204}
