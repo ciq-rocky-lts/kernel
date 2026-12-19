@@ -171,7 +171,7 @@ Summary: The Linux kernel
 # This is needed to do merge window version magic
 %define patchlevel 14
 
-%define ciq_patch_version 30
+%define ciq_patch_version 31
 %define ciq_build_id 1
 %define ciq_patch_build_str +%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el9_6_ciq
@@ -1557,6 +1557,8 @@ Patch1000543: 1543-dm-verity-fix-buffer-overflow-in-FEC-calculation.patch
 Patch1000544: 1544-userfaultfd-prevent-registration-of-special-VMAs.patch
 Patch1000545: 1545-x86-mm-Add-missing-saved-dirty-bit-to-page-protectio.patch
 Patch1000546: 1546-KVM-x86-Unconditionally-reset-MMU-context-when-emula.patch
+#CIQ Patch Version: 570.60.1+31.1.el9_6_ciq
+Patch1000547: 1547-tls-set-the-copy-cursor-before-cloning-plaintext.patch
 
 # END OF PATCH DEFINITIONS
 
@@ -2865,6 +2867,7 @@ ApplyOptionalPatch 1543-dm-verity-fix-buffer-overflow-in-FEC-calculation.patch
 ApplyOptionalPatch 1544-userfaultfd-prevent-registration-of-special-VMAs.patch
 ApplyOptionalPatch 1545-x86-mm-Add-missing-saved-dirty-bit-to-page-protectio.patch
 ApplyOptionalPatch 1546-KVM-x86-Unconditionally-reset-MMU-context-when-emula.patch
+ApplyOptionalPatch 1547-tls-set-the-copy-cursor-before-cloning-plaintext.patch
 
 # END OF PATCH APPLICATIONS
 
@@ -4981,6 +4984,9 @@ fi
 #
 #
 %changelog
+* Fri Dec 18 2026 Jonathan Maple <jmaple@ciq.com> - 5.14.0-570.60.1+31.1.el9_6_ciq
+- tls: set the copy cursor before cloning plaintext (Jonathan Maple) [ciqres] {CVE-2026-145930}
+
 * Mon Dec 14 2026 Jonathan Maple <jmaple@ciq.com> - 5.14.0-570.60.1+30.1.el9_6_ciq
 - KVM: x86: Unconditionally reset MMU context when emulating INIT (CIQ Kernel Automation) [ciqres] {CVE-2026-99312}
 - x86/mm: Add missing saved dirty bit to page protection change mask (Thomas Lopatic) [ciqres]
