@@ -1,0 +1,79 @@
+From 6a2473d17414aea925f355210f6ce9a0366eb762 Mon Sep 17 00:00:00 2001
+From: Sultan Alsawaf <sultan@ciq.com>
+Date: Tue, 23 Jun 2026 13:41:31 -0700
+Subject: [PATCH] crypto: rng - Fix tabs vs spaces in the per-CPU DRBG code
+
+The 6.18.y version of "crypto: rng - Implement fast per-CPU DRBG instances"
+picked up a few spots that use spaces where the ciqlts9_6 tree's version
+[1] uses tabs: the lock_default_rng() comment's numbered list, the line
+continuations in the unlock_local_rng() macro, and a brace in
+crypto_devrandom_read_iter(). A nearby block comment was also missing the
+space before its '*'. Fix them up.
+
+[1] https://github.com/ctrliq/kernel-src-tree/commit/b0c560a37518cad09488bab031e1c6e817d65cb8
+
+Assisted-by: Claude:claude-opus-4-8
+Signed-off-by: Sultan Alsawaf <sultan@ciq.com>
+---
+ crypto/rng.c | 24 ++++++++++++------------
+ 1 file changed, 12 insertions(+), 12 deletions(-)
+
+diff --git a/crypto/rng.c b/crypto/rng.c
+index 5e601af94ca3f..5fa9b680e3257 100644
+--- a/crypto/rng.c
++++ b/crypto/rng.c
+@@ -356,9 +356,9 @@ lock_default_rng(struct crypto_rng **rng) __acquires(&cri->lock)
+ 		 * And if cri->rng is non-NULL, then it is good to go. To avoid
+ 		 * data races due to load speculation on torn cri->rng loads
+ 		 * _after_ the NULL check, one of the following is required:
+-		 *      1. smp_acquire__after_ctrl_dep() in the if-statement
+-		 *      2. All cri->rng reads are performed with READ_ONCE()
+-		 *      3. cri->rng is never read again outside this function
++		 * 	1. smp_acquire__after_ctrl_dep() in the if-statement
++		 * 	2. All cri->rng reads are performed with READ_ONCE()
++		 * 	3. cri->rng is never read again outside this function
+ 		 *
+ 		 * Option #3 yields the best performance, so this function
+ 		 * provides the rng pointer as an output for the caller to use.
+@@ -443,11 +443,11 @@ lock_reseed_rng(struct crypto_rng **rng) __acquires(&cri->mlock)
+ 	({ (reseed) ? lock_reseed_rng(rng) : lock_default_rng(rng); })
+ 
+ #define unlock_local_rng(cri, reseed) \
+-do {                                           \
+-	if (reseed)                             \
+-		rt_mutex_unlock(&(cri)->mlock); \
+-	else                                    \
+-		local_unlock(&(cri)->lock);     \
++do {						\
++	if (reseed)				\
++		rt_mutex_unlock(&(cri)->mlock);	\
++	else					\
++		local_unlock(&(cri)->lock);	\
+ } while (0)
+ 
+ static __always_inline void
+@@ -482,9 +482,9 @@ static ssize_t crypto_devrandom_read_iter(struct iov_iter *iter, bool reseed)
+ 			ulen = iter_iov_len(iter);
+ 		} else {
+ 			/*
+-			* ITER_UBUF and ITER_IOVEC are the only user-backed
+-			* iters. Bug out if a new user-backed iter appears.
+-			*/
++			 * ITER_UBUF and ITER_IOVEC are the only user-backed
++			 * iters. Bug out if a new user-backed iter appears.
++			 */
+ 			BUG();
+ 		}
+ 	}
+@@ -647,7 +647,7 @@ static ssize_t crypto_devrandom_read_iter(struct iov_iter *iter, bool reseed)
+ 			if (resched_without_lock)
+ 				cond_resched();
+ 			goto restart;
+-                }
++		}
+ 	}
+ 
+ 	if (page_dirty_len)
+-- 
+2.47.1
+

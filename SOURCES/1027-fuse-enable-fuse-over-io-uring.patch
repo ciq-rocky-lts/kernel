@@ -1,0 +1,55 @@
+From de16971fadafeffc1e7105d9dfe1c8ab638bf479 Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 16:10:54 -0500
+Subject: [PATCH] fuse: enable fuse-over-io-uring
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Bernd Schubert <bschubert@ddn.com>
+commit 786412a73e7ee5b00ef3437bbf2f3a250759b2ae
+
+All required parts are handled now, fuse-io-uring can
+be enabled.
+
+	Signed-off-by: Bernd Schubert <bschubert@ddn.com>
+	Reviewed-by: Pavel Begunkov <asml.silence@gmail.com> # io_uring
+	Reviewed-by: Luis Henriques <luis@igalia.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit 786412a73e7ee5b00ef3437bbf2f3a250759b2ae)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev.c       | 3 +++
+ fs/fuse/dev_uring.c | 3 +--
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index 60a3344804929..bb26d9e608ac2 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -2514,6 +2514,9 @@ const struct file_operations fuse_dev_operations = {
+ 	.fasync		= fuse_dev_fasync,
+ 	.unlocked_ioctl = fuse_dev_ioctl,
+ 	.compat_ioctl   = compat_ptr_ioctl,
++#ifdef CONFIG_FUSE_IO_URING
++	.uring_cmd	= fuse_uring_cmd,
++#endif
+ #ifdef CONFIG_PROC_FS
+ 	.show_fdinfo	= fuse_dev_show_fdinfo,
+ #endif
+diff --git a/fs/fuse/dev_uring.c b/fs/fuse/dev_uring.c
+index ea197ccd4c51f..3bdc75518e5b1 100644
+--- a/fs/fuse/dev_uring.c
++++ b/fs/fuse/dev_uring.c
+@@ -1084,8 +1084,7 @@ static int fuse_uring_register(struct io_uring_cmd *cmd,
+  * Entry function from io_uring to handle the given passthrough command
+  * (op code IORING_OP_URING_CMD)
+  */
+-int __maybe_unused fuse_uring_cmd(struct io_uring_cmd *cmd,
+-				  unsigned int issue_flags)
++int fuse_uring_cmd(struct io_uring_cmd *cmd, unsigned int issue_flags)
+ {
+ 	struct fuse_dev *fud;
+ 	struct fuse_conn *fc;
+-- 
+2.47.1
+

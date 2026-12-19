@@ -1,0 +1,104 @@
+From 7a59a35a74632957477d5d04cb8d23b3ccf7069c Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 16:09:28 -0500
+Subject: [PATCH] fuse: block request allocation until io-uring init is
+ complete
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Bernd Schubert <bernd@bsbernd.com>
+commit 3393ff964e0fa5def66570c54a4612bf9df06b76
+upstream-diff | Context conflict on missing fs/fuse/fuse_i.h commit
+	41748675c0bf -virtiofs: use pages instead of pointer for kernel direct IO
+
+Avoid races and block request allocation until io-uring
+queues are ready.
+
+This is a especially important for background requests,
+as bg request completion might cause lock order inversion
+of the typical queue->lock and then fc->bg_lock
+
+    fuse_request_end
+       spin_lock(&fc->bg_lock);
+       flush_bg_queue
+         fuse_send_one
+           fuse_uring_queue_fuse_req
+           spin_lock(&queue->lock);
+
+	Signed-off-by: Bernd Schubert <bernd@bsbernd.com>
+	Reviewed-by: Luis Henriques <luis@igalia.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit 3393ff964e0fa5def66570c54a4612bf9df06b76)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev.c       | 3 ++-
+ fs/fuse/dev_uring.c | 3 +++
+ fs/fuse/fuse_i.h    | 3 +++
+ fs/fuse/inode.c     | 2 ++
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index e4be13aedc331..60a3344804929 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -78,7 +78,8 @@ void fuse_set_initialized(struct fuse_conn *fc)
+ 
+ static bool fuse_block_alloc(struct fuse_conn *fc, bool for_background)
+ {
+-	return !fc->initialized || (for_background && fc->blocked);
++	return !fc->initialized || (for_background && fc->blocked) ||
++	       (fc->io_uring && !fuse_uring_ready(fc));
+ }
+ 
+ static void fuse_drop_waiting(struct fuse_conn *fc)
+diff --git a/fs/fuse/dev_uring.c b/fs/fuse/dev_uring.c
+index fa0451176385e..ea197ccd4c51f 100644
+--- a/fs/fuse/dev_uring.c
++++ b/fs/fuse/dev_uring.c
+@@ -957,6 +957,7 @@ static void fuse_uring_do_register(struct fuse_ring_ent *ent,
+ 		if (ready) {
+ 			WRITE_ONCE(fiq->ops, &fuse_io_uring_ops);
+ 			WRITE_ONCE(ring->ready, true);
++			wake_up_all(&fc->blocked_waitq);
+ 		}
+ 	}
+ }
+@@ -1130,6 +1131,8 @@ int __maybe_unused fuse_uring_cmd(struct io_uring_cmd *cmd,
+ 		if (err) {
+ 			pr_info_once("FUSE_IO_URING_CMD_REGISTER failed err=%d\n",
+ 				     err);
++			fc->io_uring = 0;
++			wake_up_all(&fc->blocked_waitq);
+ 			return err;
+ 		}
+ 		break;
+diff --git a/fs/fuse/fuse_i.h b/fs/fuse/fuse_i.h
+index e6af5a64b4542..b8f2200f884fe 100644
+--- a/fs/fuse/fuse_i.h
++++ b/fs/fuse/fuse_i.h
+@@ -864,6 +864,9 @@ struct fuse_conn {
+ 	/** Passthrough support for read/write IO */
+ 	unsigned int passthrough:1;
+ 
++	/* Use io_uring for communication */
++	unsigned int io_uring;
++
+ 	/** Maximum stack depth for passthrough backing files */
+ 	int max_stack_depth;
+ 
+diff --git a/fs/fuse/inode.c b/fs/fuse/inode.c
+index ebf13adae51e9..9a8b3bc214fd1 100644
+--- a/fs/fuse/inode.c
++++ b/fs/fuse/inode.c
+@@ -1358,6 +1358,8 @@ static void process_init_reply(struct fuse_mount *fm, struct fuse_args *args,
+ 				else
+ 					ok = false;
+ 			}
++			if (flags & FUSE_OVER_IO_URING && fuse_uring_enabled())
++				fc->io_uring = 1;
+ 		} else {
+ 			ra_pages = fc->max_read / PAGE_SIZE;
+ 			fc->no_lock = 1;
+-- 
+2.47.1
+

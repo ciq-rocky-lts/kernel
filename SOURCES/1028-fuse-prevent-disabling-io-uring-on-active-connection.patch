@@ -1,0 +1,59 @@
+From d8b200f0f574dbebd548a86a4fe1cfef95487479 Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 16:10:58 -0500
+Subject: [PATCH] fuse: prevent disabling io-uring on active connections
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Bernd Schubert <bschubert@ddn.com>
+commit 2d4fde59fd502a65c1698b61ad4d0f10a9ab665a
+
+The enable_uring module parameter allows administrators to enable/disable
+io-uring support for FUSE at runtime. However, disabling io-uring while
+connections already have it enabled can lead to an inconsistent state.
+
+Fix this by keeping io-uring enabled on connections that were already using
+it, even if the module parameter is later disabled. This ensures active
+FUSE mounts continue to function correctly.
+
+	Signed-off-by: Bernd Schubert <bschubert@ddn.com>
+	Reviewed-by: Luis Henriques <luis@igalia.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit 2d4fde59fd502a65c1698b61ad4d0f10a9ab665a)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev_uring.c | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/fs/fuse/dev_uring.c b/fs/fuse/dev_uring.c
+index 3bdc75518e5b1..ebd2931b4f2ac 100644
+--- a/fs/fuse/dev_uring.c
++++ b/fs/fuse/dev_uring.c
+@@ -1091,11 +1091,6 @@ int fuse_uring_cmd(struct io_uring_cmd *cmd, unsigned int issue_flags)
+ 	u32 cmd_op = cmd->cmd_op;
+ 	int err;
+ 
+-	if (!enable_uring) {
+-		pr_info_ratelimited("fuse-io-uring is disabled\n");
+-		return -EOPNOTSUPP;
+-	}
+-
+ 	if ((unlikely(issue_flags & IO_URING_F_CANCEL))) {
+ 		fuse_uring_cancel(cmd, issue_flags);
+ 		return 0;
+@@ -1112,6 +1107,12 @@ int fuse_uring_cmd(struct io_uring_cmd *cmd, unsigned int issue_flags)
+ 	}
+ 	fc = fud->fc;
+ 
++	/* Once a connection has io-uring enabled on it, it can't be disabled */
++	if (!enable_uring && !fc->io_uring) {
++		pr_info_ratelimited("fuse-io-uring is disabled\n");
++		return -EOPNOTSUPP;
++	}
++
+ 	if (fc->aborted)
+ 		return -ECONNABORTED;
+ 	if (!fc->connected)
+-- 
+2.47.1
+

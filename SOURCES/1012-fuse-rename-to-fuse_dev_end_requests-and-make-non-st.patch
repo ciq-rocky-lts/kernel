@@ -1,0 +1,109 @@
+From 97c8ac24783a80f01251be04c82a2ec0d0d6f805 Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 14:50:16 -0500
+Subject: [PATCH] fuse: rename to fuse_dev_end_requests and make non-static
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Bernd Schubert <bschubert@ddn.com>
+commit 92270d076115ae81b83f0605703602d2d5a866e2
+
+This function is needed by fuse_uring.c to clean ring queues,
+so make it non static. Especially in non-static mode the function
+name 'end_requests' should be prefixed with fuse_
+
+	Signed-off-by: Bernd Schubert <bschubert@ddn.com>
+	Reviewed-by: Josef Bacik <josef@toxicpanda.com>
+	Reviewed-by: Joanne Koong <joannelkoong@gmail.com>
+	Reviewed-by: Luis Henriques <luis@igalia.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit 92270d076115ae81b83f0605703602d2d5a866e2)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev.c        | 13 +++++++------
+ fs/fuse/fuse_dev_i.h | 14 ++++++++++++++
+ 2 files changed, 21 insertions(+), 6 deletions(-)
+ create mode 100644 fs/fuse/fuse_dev_i.h
+
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index e483ec976b9b3..0f923f7c4446d 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -7,6 +7,7 @@
+ */
+ 
+ #include "fuse_i.h"
++#include "fuse_dev_i.h"
+ 
+ #include <linux/init.h>
+ #include <linux/module.h>
+@@ -35,8 +36,6 @@ MODULE_ALIAS("devname:fuse");
+ 
+ static struct kmem_cache *fuse_req_cachep;
+ 
+-static void end_requests(struct list_head *head);
+-
+ static struct fuse_dev *fuse_get_dev(struct file *file)
+ {
+ 	/*
+@@ -1863,7 +1862,9 @@ static void fuse_resend(struct fuse_conn *fc)
+ 	spin_lock(&fiq->lock);
+ 	if (!fiq->connected) {
+ 		spin_unlock(&fiq->lock);
+-		end_requests(&to_queue);
++		list_for_each_entry(req, &to_queue, list)
++			clear_bit(FR_PENDING, &req->flags);
++		fuse_dev_end_requests(&to_queue);
+ 		return;
+ 	}
+ 	/*
+@@ -2210,7 +2211,7 @@ static __poll_t fuse_dev_poll(struct file *file, poll_table *wait)
+ }
+ 
+ /* Abort all requests on the given list (pending or processing) */
+-static void end_requests(struct list_head *head)
++void fuse_dev_end_requests(struct list_head *head)
+ {
+ 	while (!list_empty(head)) {
+ 		struct fuse_req *req;
+@@ -2313,7 +2314,7 @@ void fuse_abort_conn(struct fuse_conn *fc)
+ 		wake_up_all(&fc->blocked_waitq);
+ 		spin_unlock(&fc->lock);
+ 
+-		end_requests(&to_end);
++		fuse_dev_end_requests(&to_end);
+ 	} else {
+ 		spin_unlock(&fc->lock);
+ 	}
+@@ -2343,7 +2344,7 @@ int fuse_dev_release(struct inode *inode, struct file *file)
+ 			list_splice_init(&fpq->processing[i], &to_end);
+ 		spin_unlock(&fpq->lock);
+ 
+-		end_requests(&to_end);
++		fuse_dev_end_requests(&to_end);
+ 
+ 		/* Are we the last open device? */
+ 		if (atomic_dec_and_test(&fc->dev_count)) {
+diff --git a/fs/fuse/fuse_dev_i.h b/fs/fuse/fuse_dev_i.h
+new file mode 100644
+index 0000000000000..4fcff2223fa60
+--- /dev/null
++++ b/fs/fuse/fuse_dev_i.h
+@@ -0,0 +1,14 @@
++/* SPDX-License-Identifier: GPL-2.0
++ *
++ * FUSE: Filesystem in Userspace
++ * Copyright (C) 2001-2008  Miklos Szeredi <miklos@szeredi.hu>
++ */
++#ifndef _FS_FUSE_DEV_I_H
++#define _FS_FUSE_DEV_I_H
++
++#include <linux/types.h>
++
++void fuse_dev_end_requests(struct list_head *head);
++
++#endif
++
+-- 
+2.47.1
+

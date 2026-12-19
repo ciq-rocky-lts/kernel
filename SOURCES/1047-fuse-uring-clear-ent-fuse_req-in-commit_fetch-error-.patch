@@ -1,0 +1,58 @@
+From c3f8d32f8a89e3f9936eed31b51b1c472e33b93a Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Thu, 13 Aug 2026 12:17:06 -0400
+Subject: [PATCH] fuse-uring: clear ent->fuse_req in commit_fetch error path
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Zhenghang Xiao <kipreyyy@gmail.com>
+commit 7d87a5a284bb34edb3f4e7e312ef403b3385a7b7
+
+fuse_uring_commit_fetch() error path called fuse_request_end(req) without
+clearing ent->fuse_req when fuse_ring_ent_set_commit() fails. The
+still-pending fuse_uring_send_in_task() task-work later dereferences the
+dangling pointer through fuse_uring_prepare_send(), causing a
+use-after-free.
+
+End the request with fuse_uring_req_end(), which handles all conditions
+already.
+
+Annotation/edition by Bernd: The UAF should be fixed by other means already
+and actually has to be avoided that way.
+Just checking for ent->fuse_req == NULL in fuse_uring_send_in_task()
+would be prone to race conditions, because if malicious userspace
+would commit requests that have passed the NULL check, but are
+in doing args copy, it would still trigger a use-after-free.
+Setting ent->fuse_req = NULL in fuse_uring_commit_fetch() still
+makes sense, though.
+
+	Reported-by: Shuvam Pandey <shuvampandey1@gmail.com>
+	Reported-by: Berkant Koc <me@berkoc.com>
+	Signed-off-by: Zhenghang Xiao <kipreyyy@gmail.com>
+	Signed-off-by: Bernd Schubert <bernd@bsbernd.com>
+	Reviewed-by: Joanne Koong <joannelkoong@gmail.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit 7d87a5a284bb34edb3f4e7e312ef403b3385a7b7)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ fs/fuse/dev_uring.c | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/fs/fuse/dev_uring.c b/fs/fuse/dev_uring.c
+index 311d73b48f12c..d195279f4e6cb 100644
+--- a/fs/fuse/dev_uring.c
++++ b/fs/fuse/dev_uring.c
+@@ -907,9 +907,7 @@ static int fuse_uring_commit_fetch(struct io_uring_cmd *cmd, int issue_flags,
+ 		pr_info_ratelimited("qid=%d commit_id %llu state %d",
+ 				    queue->qid, commit_id, ent->state);
+ 		spin_unlock(&queue->lock);
+-		req->out.h.error = err;
+-		clear_bit(FR_SENT, &req->flags);
+-		fuse_request_end(req);
++		fuse_uring_req_end(ent, req, err);
+ 		return err;
+ 	}
+ 
+-- 
+2.47.1
+

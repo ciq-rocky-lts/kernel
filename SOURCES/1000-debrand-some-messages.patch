@@ -1,0 +1,27 @@
+From bfc7dc5a1603053f0ca94fab1e3dc50d45be51da Mon Sep 17 00:00:00 2001
+From: Louis Abel <label@rockylinux.org>
+Date: Wed, 5 Jun 2024 12:15:16 -0700
+Subject: [PATCH] debrand some messages
+
+---
+ kernel/rh_messages.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/kernel/rh_messages.h b/kernel/rh_messages.h
+index 5c44026..8f5e998 100644
+--- a/kernel/rh_messages.h
++++ b/kernel/rh_messages.h
+@@ -43,8 +43,8 @@
+ 			"Please review provided documentation for " \
+ 			"limitations.\n"
+ 
+-#define RH_PARTNER_SUPPORTED "Warning: %s is a Partner supported GPL " \
+-			     "module and not supported directly by Red Hat.\n"
++#define RH_PARTNER_SUPPORTED "Warning: %s is a Red Hat Partner supported GPL " \
++			     "module and not supported directly by Rocky Linux, Rocky Enterprise Software Foundation, nor Red Hat.\n"
+ 
+ static const char *rh_deprecated_drivers[] = {
+ 	0     /* Terminating entry */
+-- 
+2.45.1
+

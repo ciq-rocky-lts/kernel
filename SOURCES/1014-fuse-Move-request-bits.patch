@@ -1,0 +1,57 @@
+From aa5faf0dcb97117c2ed61b49e369b4670ca7ef83 Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 14:51:44 -0500
+Subject: [PATCH] fuse: Move request bits
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Bernd Schubert <bschubert@ddn.com>
+commit 88be7aa98d91f5761f8764273ebd961915e4632d
+
+These are needed by fuse-over-io-uring.
+
+	Signed-off-by: Bernd Schubert <bschubert@ddn.com>
+	Reviewed-by: Josef Bacik <josef@toxicpanda.com>
+	Reviewed-by: Joanne Koong <joannelkoong@gmail.com>
+	Reviewed-by: Luis Henriques <luis@igalia.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit 88be7aa98d91f5761f8764273ebd961915e4632d)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev.c        | 4 ----
+ fs/fuse/fuse_dev_i.h | 4 ++++
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index bcf2d4e175ee5..8f00878f3da24 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -30,10 +30,6 @@
+ MODULE_ALIAS_MISCDEV(FUSE_MINOR);
+ MODULE_ALIAS("devname:fuse");
+ 
+-/* Ordinary requests have even IDs, while interrupts IDs are odd */
+-#define FUSE_INT_REQ_BIT (1ULL << 0)
+-#define FUSE_REQ_ID_STEP (1ULL << 1)
+-
+ static struct kmem_cache *fuse_req_cachep;
+ 
+ static void fuse_request_init(struct fuse_mount *fm, struct fuse_req *req)
+diff --git a/fs/fuse/fuse_dev_i.h b/fs/fuse/fuse_dev_i.h
+index e7ea1b21c1820..08a7e88e00277 100644
+--- a/fs/fuse/fuse_dev_i.h
++++ b/fs/fuse/fuse_dev_i.h
+@@ -8,6 +8,10 @@
+ 
+ #include <linux/types.h>
+ 
++/* Ordinary requests have even IDs, while interrupts IDs are odd */
++#define FUSE_INT_REQ_BIT (1ULL << 0)
++#define FUSE_REQ_ID_STEP (1ULL << 1)
++
+ static inline struct fuse_dev *fuse_get_dev(struct file *file)
+ {
+ 	/*
+-- 
+2.47.1
+

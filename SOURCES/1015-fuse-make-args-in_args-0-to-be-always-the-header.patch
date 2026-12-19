@@ -1,0 +1,215 @@
+From 46feeaafba536a648f8ec735b542a35d24de28bb Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 15:13:32 -0500
+Subject: [PATCH] fuse: make args->in_args[0] to be always the header
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Bernd Schubert <bschubert@ddn.com>
+commit 7ccd86ba3a485a8bc33478776eb7053d9adb7816
+upstream-diff | Context conflict on missing fs/fuse/fuse_i.h commit
+	41748675c0bf -virtiofs: use pages instead of pointer for kernel direct IO
+
+This change sets up FUSE operations to always have headers in
+args.in_args[0], even for opcodes without an actual header.
+This step prepares for a clean separation of payload from headers,
+initially it is used by fuse-over-io-uring.
+
+For opcodes without a header, we use a zero-sized struct as a
+placeholder. This approach:
+- Keeps things consistent across all FUSE operations
+- Will help with payload alignment later
+- Avoids future issues when header sizes change
+
+Op codes that already have an op code specific header do not
+need modification.
+Op codes that have neither payload nor op code headers
+are not modified either (FUSE_READLINK and FUSE_DESTROY).
+FUSE_BATCH_FORGET already has the header in the right place,
+but is not using fuse_copy_args - as -over-uring is currently
+not handling forgets it does not matter for now, but header
+separation will later need special attention for that op code.
+
+Correct the struct fuse_args->in_args array max size.
+
+	Signed-off-by: Bernd Schubert <bschubert@ddn.com>
+	Reviewed-by: Joanne Koong <joannelkoong@gmail.com>
+	Reviewed-by: Luis Henriques <luis@igalia.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit 7ccd86ba3a485a8bc33478776eb7053d9adb7816)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dax.c    | 11 ++++++-----
+ fs/fuse/dev.c    |  9 +++++----
+ fs/fuse/dir.c    | 32 ++++++++++++++++++--------------
+ fs/fuse/fuse_i.h | 15 ++++++++++++++-
+ fs/fuse/xattr.c  |  7 ++++---
+ 5 files changed, 47 insertions(+), 27 deletions(-)
+
+diff --git a/fs/fuse/dax.c b/fs/fuse/dax.c
+index 12ef91d170bb3..44bd30d448e4e 100644
+--- a/fs/fuse/dax.c
++++ b/fs/fuse/dax.c
+@@ -240,11 +240,12 @@ static int fuse_send_removemapping(struct inode *inode,
+ 
+ 	args.opcode = FUSE_REMOVEMAPPING;
+ 	args.nodeid = fi->nodeid;
+-	args.in_numargs = 2;
+-	args.in_args[0].size = sizeof(*inargp);
+-	args.in_args[0].value = inargp;
+-	args.in_args[1].size = inargp->count * sizeof(*remove_one);
+-	args.in_args[1].value = remove_one;
++	args.in_numargs = 3;
++	fuse_set_zero_arg0(&args);
++	args.in_args[1].size = sizeof(*inargp);
++	args.in_args[1].value = inargp;
++	args.in_args[2].size = inargp->count * sizeof(*remove_one);
++	args.in_args[2].value = remove_one;
+ 	return fuse_simple_request(fm, &args);
+ }
+ 
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index 8f00878f3da24..ed7adf88112db 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -1729,7 +1729,7 @@ static int fuse_retrieve(struct fuse_mount *fm, struct inode *inode,
+ 	args = &ap->args;
+ 	args->nodeid = outarg->nodeid;
+ 	args->opcode = FUSE_NOTIFY_REPLY;
+-	args->in_numargs = 2;
++	args->in_numargs = 3;
+ 	args->in_pages = true;
+ 	args->end = fuse_retrieve_end;
+ 
+@@ -1756,9 +1756,10 @@ static int fuse_retrieve(struct fuse_mount *fm, struct inode *inode,
+ 	}
+ 	ra->inarg.offset = outarg->offset;
+ 	ra->inarg.size = total_len;
+-	args->in_args[0].size = sizeof(ra->inarg);
+-	args->in_args[0].value = &ra->inarg;
+-	args->in_args[1].size = total_len;
++	fuse_set_zero_arg0(args);
++	args->in_args[1].size = sizeof(ra->inarg);
++	args->in_args[1].value = &ra->inarg;
++	args->in_args[2].size = total_len;
+ 
+ 	err = fuse_simple_notify_reply(fm, args, outarg->notify_unique);
+ 	if (err)
+diff --git a/fs/fuse/dir.c b/fs/fuse/dir.c
+index f2fadaf084843..be3a6720fcba1 100644
+--- a/fs/fuse/dir.c
++++ b/fs/fuse/dir.c
+@@ -175,9 +175,10 @@ static void fuse_lookup_init(struct fuse_conn *fc, struct fuse_args *args,
+ 	memset(outarg, 0, sizeof(struct fuse_entry_out));
+ 	args->opcode = FUSE_LOOKUP;
+ 	args->nodeid = nodeid;
+-	args->in_numargs = 1;
+-	args->in_args[0].size = name->len + 1;
+-	args->in_args[0].value = name->name;
++	args->in_numargs = 2;
++	fuse_set_zero_arg0(args);
++	args->in_args[1].size = name->len + 1;
++	args->in_args[1].value = name->name;
+ 	args->out_numargs = 1;
+ 	args->out_args[0].size = sizeof(struct fuse_entry_out);
+ 	args->out_args[0].value = outarg;
+@@ -943,11 +944,12 @@ static int fuse_symlink(struct mnt_idmap *idmap, struct inode *dir,
+ 	FUSE_ARGS(args);
+ 
+ 	args.opcode = FUSE_SYMLINK;
+-	args.in_numargs = 2;
+-	args.in_args[0].size = entry->d_name.len + 1;
+-	args.in_args[0].value = entry->d_name.name;
+-	args.in_args[1].size = len;
+-	args.in_args[1].value = link;
++	args.in_numargs = 3;
++	fuse_set_zero_arg0(&args);
++	args.in_args[1].size = entry->d_name.len + 1;
++	args.in_args[1].value = entry->d_name.name;
++	args.in_args[2].size = len;
++	args.in_args[2].value = link;
+ 	return create_new_entry(idmap, fm, &args, dir, entry, S_IFLNK);
+ }
+ 
+@@ -1007,9 +1009,10 @@ static int fuse_unlink(struct inode *dir, struct dentry *entry)
+ 
+ 	args.opcode = FUSE_UNLINK;
+ 	args.nodeid = get_node_id(dir);
+-	args.in_numargs = 1;
+-	args.in_args[0].size = entry->d_name.len + 1;
+-	args.in_args[0].value = entry->d_name.name;
++	args.in_numargs = 2;
++	fuse_set_zero_arg0(&args);
++	args.in_args[1].size = entry->d_name.len + 1;
++	args.in_args[1].value = entry->d_name.name;
+ 	err = fuse_simple_request(fm, &args);
+ 	if (!err) {
+ 		fuse_dir_changed(dir);
+@@ -1030,9 +1033,10 @@ static int fuse_rmdir(struct inode *dir, struct dentry *entry)
+ 
+ 	args.opcode = FUSE_RMDIR;
+ 	args.nodeid = get_node_id(dir);
+-	args.in_numargs = 1;
+-	args.in_args[0].size = entry->d_name.len + 1;
+-	args.in_args[0].value = entry->d_name.name;
++	args.in_numargs = 2;
++	fuse_set_zero_arg0(&args);
++	args.in_args[1].size = entry->d_name.len + 1;
++	args.in_args[1].value = entry->d_name.name;
+ 	err = fuse_simple_request(fm, &args);
+ 	if (!err) {
+ 		fuse_dir_changed(dir);
+diff --git a/fs/fuse/fuse_i.h b/fs/fuse/fuse_i.h
+index 6873c5f401a27..696479fa17c9a 100644
+--- a/fs/fuse/fuse_i.h
++++ b/fs/fuse/fuse_i.h
+@@ -309,7 +309,7 @@ struct fuse_args {
+ 	bool may_block:1;
+ 	bool is_ext:1;
+ 	bool is_pinned:1;
+-	struct fuse_in_arg in_args[3];
++	struct fuse_in_arg in_args[4];
+ 	struct fuse_arg out_args[2];
+ 	void (*end)(struct fuse_mount *fm, struct fuse_args *args, int error);
+ };
+@@ -941,6 +941,19 @@ struct fuse_mount {
+ 	struct rcu_head rcu;
+ };
+ 
++/*
++ * Empty header for FUSE opcodes without specific header needs.
++ * Used as a placeholder in args->in_args[0] for consistency
++ * across all FUSE operations, simplifying request handling.
++ */
++struct fuse_zero_header {};
++
++static inline void fuse_set_zero_arg0(struct fuse_args *args)
++{
++	args->in_args[0].size = sizeof(struct fuse_zero_header);
++	args->in_args[0].value = NULL;
++}
++
+ static inline struct fuse_mount *get_fuse_mount_super(struct super_block *sb)
+ {
+ 	return sb->s_fs_info;
+diff --git a/fs/fuse/xattr.c b/fs/fuse/xattr.c
+index 9f568d345c512..93dfb06b6cea0 100644
+--- a/fs/fuse/xattr.c
++++ b/fs/fuse/xattr.c
+@@ -164,9 +164,10 @@ int fuse_removexattr(struct inode *inode, const char *name)
+ 
+ 	args.opcode = FUSE_REMOVEXATTR;
+ 	args.nodeid = get_node_id(inode);
+-	args.in_numargs = 1;
+-	args.in_args[0].size = strlen(name) + 1;
+-	args.in_args[0].value = name;
++	args.in_numargs = 2;
++	fuse_set_zero_arg0(&args);
++	args.in_args[1].size = strlen(name) + 1;
++	args.in_args[1].value = name;
+ 	err = fuse_simple_request(fm, &args);
+ 	if (err == -ENOSYS) {
+ 		fm->fc->no_removexattr = 1;
+-- 
+2.47.1
+

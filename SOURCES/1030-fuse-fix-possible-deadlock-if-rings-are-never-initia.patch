@@ -1,0 +1,49 @@
+From d1fd07f26897d7edd0f89848bde327fb8919e0ca Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 16:11:16 -0500
+Subject: [PATCH] fuse: fix possible deadlock if rings are never initialized
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Luis Henriques <luis@igalia.com>
+commit d55011469b41d9da6c06cb1c4a4da7a87fe155bc
+
+When mounting a user-space filesystem using io_uring, the initialization
+of the rings is done separately in the server side.  If for some reason
+(e.g. a server bug) this step is not performed it will be impossible to
+unmount the filesystem if there are already requests waiting.
+
+This issue is easily reproduced with the libfuse passthrough_ll example,
+if the queue depth is set to '0' and a request is queued before trying to
+unmount the filesystem.  When trying to force the unmount, fuse_abort_conn()
+will try to wake up all tasks waiting in fc->blocked_waitq, but because the
+rings were never initialized, fuse_uring_ready() will never return 'true'.
+
+Fixes: 3393ff964e0f ("fuse: block request allocation until io-uring init is complete")
+	Signed-off-by: Luis Henriques <luis@igalia.com>
+Link: https://lore.kernel.org/r/20250306111218.13734-1-luis@igalia.com
+	Acked-by: Miklos Szeredi <mszeredi@redhat.com>
+	Reviewed-by: Bernd Schubert <bschubert@ddn.com>
+	Signed-off-by: Christian Brauner <brauner@kernel.org>
+(cherry picked from commit d55011469b41d9da6c06cb1c4a4da7a87fe155bc)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index bb26d9e608ac2..b1cd3ce09dc09 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -79,7 +79,7 @@ void fuse_set_initialized(struct fuse_conn *fc)
+ static bool fuse_block_alloc(struct fuse_conn *fc, bool for_background)
+ {
+ 	return !fc->initialized || (for_background && fc->blocked) ||
+-	       (fc->io_uring && !fuse_uring_ready(fc));
++	       (fc->io_uring && fc->connected && !fuse_uring_ready(fc));
+ }
+ 
+ static void fuse_drop_waiting(struct fuse_conn *fc)
+-- 
+2.47.1
+

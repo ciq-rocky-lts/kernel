@@ -1,0 +1,38 @@
+From f76ea73ac8ed7cca7f66f802088dbffb4f266a16 Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 16:11:39 -0500
+Subject: [PATCH] fuse: remove unneeded atomic set in uring creation
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Joanne Koong <joannelkoong@gmail.com>
+commit 2d066800a4276340a97acc75c148892eb6f8781a
+
+When the ring is allocated, it is kzalloc-ed. ring->queue_refs will
+already be initialized to 0 by default. It does not need to be
+atomically set to 0.
+
+	Signed-off-by: Joanne Koong <joannelkoong@gmail.com>
+	Reviewed-by: Bernd Schubert <bschubert@ddn.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit 2d066800a4276340a97acc75c148892eb6f8781a)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev_uring.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/fs/fuse/dev_uring.c b/fs/fuse/dev_uring.c
+index 5f1566c69ddcc..3dbf2e8c35670 100644
+--- a/fs/fuse/dev_uring.c
++++ b/fs/fuse/dev_uring.c
+@@ -211,7 +211,6 @@ static struct fuse_ring *fuse_uring_create(struct fuse_conn *fc)
+ 	ring->nr_queues = nr_queues;
+ 	ring->fc = fc;
+ 	ring->max_payload_sz = max_payload_size;
+-	atomic_set(&ring->queue_refs, 0);
+ 	smp_store_release(&fc->ring, ring);
+ 
+ 	spin_unlock(&fc->lock);
+-- 
+2.47.1
+

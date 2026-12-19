@@ -1,0 +1,93 @@
+From cb2bea4428273411dddd418e697cbc575b046d70 Mon Sep 17 00:00:00 2001
+From: Jeremy Allison <jallison@ciq.com>
+Date: Fri, 21 Aug 2026 11:28:06 -0700
+Subject: [PATCH] crypto: sha256 - Add FIPS known answer test for lib/crypto
+ path
+
+The kernel has two SHA-256 code paths: the crypto API
+(crypto/sha256_generic.c), which is covered by testmgr's FIPS
+self-tests at algorithm registration time, and the library
+implementation (lib/crypto/sha256.c), which provides sha256_init(),
+sha256_update(), sha256_final(), and the sha256() one-shot function
+directly to in-kernel callers that bypass the crypto API entirely.
+
+When booting with fips=1, the library path was not independently
+validated, meaning any corruption or miscompilation of the lib/crypto
+SHA-256 code would go undetected.  This is a gap in FIPS 140 coverage
+since several subsystems use the library functions directly.
+
+Add a known answer test that runs at subsys_initcall time when
+CONFIG_CRYPTO_FIPS is enabled and fips_enabled is set.  The test
+uses the sha256() one-shot function to hash the NIST one-block test
+message "abc", exercising the full sha256_init/update/final path
+including the underlying sha256_transform compression function.  The
+result is compared against the known digest
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.
+On mismatch the kernel panics, consistent with FIPS 140 self-test
+failure handling elsewhere in the tree.
+
+Unlike the SHA-1 library KAT (which could only test the raw transform
+since the 6.12 lib/crypto/sha1.c lacks update/final), this test
+covers the complete hash pipeline including padding and finalization
+logic.
+
+The test vector data and expected digest are marked __initconst so
+they are freed after boot.  No header, Kconfig, or Makefile changes
+are required.
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+---
+ lib/crypto/sha256.c | 38 ++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 38 insertions(+)
+
+diff --git a/lib/crypto/sha256.c b/lib/crypto/sha256.c
+index 04c1f2557e6c2..58490a67be245 100644
+--- a/lib/crypto/sha256.c
++++ b/lib/crypto/sha256.c
+@@ -165,5 +165,43 @@ void sha256(const u8 *data, unsigned int len, u8 *out)
+ }
+ EXPORT_SYMBOL(sha256);
+ 
++#if defined(CONFIG_CRYPTO_FIPS) && !defined(__DISABLE_EXPORTS)
++#include <linux/fips.h>
++#include <linux/init.h>
++
++static int __init sha256_mod_init(void)
++{
++	if (fips_enabled) {
++		/*
++		 * FIPS known answer test for SHA-256.
++		 * Input: NIST one-block message "abc".
++		 * Expected digest:
++		 *   ba7816bf 8f01cfea 414140de 5dae2223
++		 *   b00361a3 96177a9c b410ff61 f20015ad
++		 */
++		static const u8 fips_input[] __initconst = { 'a', 'b', 'c' };
++		static const u8 fips_digest[SHA256_DIGEST_SIZE] __initconst = {
++			0xba, 0x78, 0x16, 0xbf, 0x8f, 0x01, 0xcf, 0xea,
++			0x41, 0x41, 0x40, 0xde, 0x5d, 0xae, 0x22, 0x23,
++			0xb0, 0x03, 0x61, 0xa3, 0x96, 0x17, 0x7a, 0x9c,
++			0xb4, 0x10, 0xff, 0x61, 0xf2, 0x00, 0x15, 0xad,
++		};
++		u8 out[SHA256_DIGEST_SIZE];
++
++		sha256(fips_input, sizeof(fips_input), out);
++
++		if (memcmp(out, fips_digest, sizeof(out)) != 0)
++			panic("sha256: FIPS self-test failed\n");
++	}
++	return 0;
++}
++subsys_initcall(sha256_mod_init);
++
++static void __exit sha256_mod_exit(void)
++{
++}
++module_exit(sha256_mod_exit);
++#endif
++
+ MODULE_DESCRIPTION("SHA-256 Algorithm");
+ MODULE_LICENSE("GPL");
+-- 
+2.47.1
+

@@ -1,0 +1,49 @@
+From 1cddbd093829ce202a41eefb1c7e26f7b67049b5 Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Thu, 13 Aug 2026 12:06:35 -0400
+Subject: [PATCH] fuse-uring: check connection abort during ring creation
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Joanne Koong <joannelkoong@gmail.com>
+commit c146284c4355e96550e50e8f6e694223d107b621
+upstream-diff |
+	fch->lock/fch->connected changed to fc->lock/fc->connected
+	in fuse_uring_do_register() already applied in 23e9c1c.
+	Only the fuse_uring_create() hunk is new.
+
+Check fc->connected under fc->lock in fuse_uring_create() before
+attaching a new ring. Without this, a race between fuse_uring_create()
+and fuse_conn_destroy() can result in the ring, queue, and fpq.processing
+table being created after fuse_uring_abort() has already run, leading
+to unnecessary allocation and teardown. These are eventually cleaned up
+by fuse_uring_destruct() but will linger until the process exits, even
+with the connection aborted.
+
+	Reviewed-by: Bernd Schubert <bernd@bsbernd.com>
+	Signed-off-by: Joanne Koong <joannelkoong@gmail.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit c146284c4355e96550e50e8f6e694223d107b621)
+	Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ fs/fuse/dev_uring.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/fs/fuse/dev_uring.c b/fs/fuse/dev_uring.c
+index 99a53dee6b139..d804e3d5ece5d 100644
+--- a/fs/fuse/dev_uring.c
++++ b/fs/fuse/dev_uring.c
+@@ -200,6 +200,10 @@ static struct fuse_ring *fuse_uring_create(struct fuse_conn *fc)
+ 	max_payload_size = max(max_payload_size, fc->max_pages * PAGE_SIZE);
+ 
+ 	spin_lock(&fc->lock);
++	if (!fc->connected) {
++		spin_unlock(&fc->lock);
++		goto out_err;
++	}
+ 	if (fc->ring) {
+ 		/* race, another thread created the ring in the meantime */
+ 		spin_unlock(&fc->lock);
+-- 
+2.47.1
+

@@ -1,0 +1,72 @@
+From affb92bcbf8ae54f9e5e160eaddf533af497e789 Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 16:06:12 -0500
+Subject: [PATCH] fuse: {io-uring} Make fuse_dev_queue_{interrupt,forget}
+ non-static
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Bernd Schubert <bschubert@ddn.com>
+commit ba74ba571189668697a8d8da906ad6d44762ebc6
+
+These functions are also needed by fuse-over-io-uring.
+
+	Signed-off-by: Bernd Schubert <bschubert@ddn.com>
+	Reviewed-by: Luis Henriques <luis@igalia.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit ba74ba571189668697a8d8da906ad6d44762ebc6)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev.c        | 5 +++--
+ fs/fuse/fuse_dev_i.h | 5 +++++
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index 6b3d9174ad755..11eec8609016f 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -239,7 +239,8 @@ __releases(fiq->lock)
+ 	spin_unlock(&fiq->lock);
+ }
+ 
+-static void fuse_dev_queue_forget(struct fuse_iqueue *fiq, struct fuse_forget_link *forget)
++void fuse_dev_queue_forget(struct fuse_iqueue *fiq,
++			   struct fuse_forget_link *forget)
+ {
+ 	spin_lock(&fiq->lock);
+ 	if (fiq->connected) {
+@@ -252,7 +253,7 @@ static void fuse_dev_queue_forget(struct fuse_iqueue *fiq, struct fuse_forget_li
+ 	}
+ }
+ 
+-static void fuse_dev_queue_interrupt(struct fuse_iqueue *fiq, struct fuse_req *req)
++void fuse_dev_queue_interrupt(struct fuse_iqueue *fiq, struct fuse_req *req)
+ {
+ 	spin_lock(&fiq->lock);
+ 	/* Repeat FR_SENT test after obtaining the lock to prevent race with fuse_resend() */
+diff --git a/fs/fuse/fuse_dev_i.h b/fs/fuse/fuse_dev_i.h
+index b64ab84cbc0d5..3b2bfe1248d35 100644
+--- a/fs/fuse/fuse_dev_i.h
++++ b/fs/fuse/fuse_dev_i.h
+@@ -16,6 +16,8 @@ struct fuse_arg;
+ struct fuse_args;
+ struct fuse_pqueue;
+ struct fuse_req;
++struct fuse_iqueue;
++struct fuse_forget_link;
+ 
+ struct fuse_copy_state {
+ 	int write;
+@@ -56,6 +58,9 @@ int fuse_copy_args(struct fuse_copy_state *cs, unsigned int numargs,
+ 		   int zeroing);
+ int fuse_copy_out_args(struct fuse_copy_state *cs, struct fuse_args *args,
+ 		       unsigned int nbytes);
++void fuse_dev_queue_forget(struct fuse_iqueue *fiq,
++			   struct fuse_forget_link *forget);
++void fuse_dev_queue_interrupt(struct fuse_iqueue *fiq, struct fuse_req *req);
+ 
+ #endif
+ 
+-- 
+2.47.1
+

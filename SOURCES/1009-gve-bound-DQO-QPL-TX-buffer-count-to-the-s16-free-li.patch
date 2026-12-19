@@ -1,0 +1,48 @@
+From 94eef72110969ed0336d70cc99aa2477b6375a6d Mon Sep 17 00:00:00 2001
+From: Shreeya Patel <spatel@ciq.com>
+Date: Tue, 11 Aug 2026 18:19:46 +0000
+Subject: [PATCH] gve: bound DQO-QPL TX buffer count to the s16 free-list range
+
+jira KERNEL-1217
+
+gve_tx_qpl_buf_init() sizes the TX buffer free list as
+GVE_TX_BUFS_PER_PAGE_DQO * num_entries, but the free-list links
+(tx_qpl_buf_next) are s16.  GVE_TX_BUFS_PER_PAGE_DQO is PAGE_SIZE >> 11,
+so on 64K-page builds (the aarch64-64k config ships CONFIG_GVE=m) a
+4096-entry TX ring yields 2048 pages and 65536 buffers: entry 32767 is
+seeded with a link of 32768, which reads back as -32768, and once 32768
+buffers have been allocated gve_alloc_tx_qpl_buf() dereferences
+tx_qpl_buf_next[-32768] and returns ids that index outside the QPL.
+
+Clamp the count to S16_MAX, leaving an oversized QPL's tail unused
+rather than mislinked.
+
+This is not unique to this backport: upstream has the same unclamped
+math at its tip. Kept as a separate commit so it can be dropped in
+favor of the upstream fix once one lands;
+
+Fixes: 07993df56091 ("gve: Update QPL page registration logic")
+Signed-off-by: Shreeya Patel <spatel@ciq.com>
+---
+ drivers/net/ethernet/google/gve/gve_tx_dqo.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/ethernet/google/gve/gve_tx_dqo.c b/drivers/net/ethernet/google/gve/gve_tx_dqo.c
+index 0992c6d11eb06..d6d81c29c915e 100644
+--- a/drivers/net/ethernet/google/gve/gve_tx_dqo.c
++++ b/drivers/net/ethernet/google/gve/gve_tx_dqo.c
+@@ -272,8 +272,9 @@ static void gve_tx_free_ring_dqo(struct gve_priv *priv, struct gve_tx_ring *tx,
+ 
+ static int gve_tx_qpl_buf_init(struct gve_tx_ring *tx)
+ {
+-	int num_tx_qpl_bufs = GVE_TX_BUFS_PER_PAGE_DQO *
+-		tx->dqo.qpl->num_entries;
++	int num_tx_qpl_bufs = min_t(int,
++				    GVE_TX_BUFS_PER_PAGE_DQO * tx->dqo.qpl->num_entries,
++				    S16_MAX);
+ 	int i;
+ 
+ 	tx->dqo.tx_qpl_buf_next = kvcalloc(num_tx_qpl_bufs,
+-- 
+2.47.1
+

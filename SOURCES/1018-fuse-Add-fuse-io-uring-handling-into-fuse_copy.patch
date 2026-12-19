@@ -1,0 +1,72 @@
+From 39c1eed08343e58cf9b649f170391bcba2229492 Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 15:30:21 -0500
+Subject: [PATCH] fuse: Add fuse-io-uring handling into fuse_copy
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Bernd Schubert <bschubert@ddn.com>
+commit f773a7c2c3d934d00542c6471170066d150d152f
+
+Add special fuse-io-uring into the fuse argument
+copy handler.
+
+	Signed-off-by: Bernd Schubert <bschubert@ddn.com>
+	Reviewed-by: Joanne Koong <joannelkoong@gmail.com>
+	Reviewed-by: Luis Henriques <luis@igalia.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit f773a7c2c3d934d00542c6471170066d150d152f)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev.c        | 12 +++++++++++-
+ fs/fuse/fuse_dev_i.h |  4 ++++
+ 2 files changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index c6e9f6c9ec8ee..af88a8086f535 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -789,6 +789,9 @@ static int fuse_copy_do(struct fuse_copy_state *cs, void **val, unsigned *size)
+ 	*size -= ncpy;
+ 	cs->len -= ncpy;
+ 	cs->offset += ncpy;
++	if (cs->is_uring)
++		cs->ring.copied_sz += ncpy;
++
+ 	return ncpy;
+ }
+ 
+@@ -1930,7 +1933,14 @@ static struct fuse_req *request_find(struct fuse_pqueue *fpq, u64 unique)
+ int fuse_copy_out_args(struct fuse_copy_state *cs, struct fuse_args *args,
+ 		       unsigned nbytes)
+ {
+-	unsigned reqsize = sizeof(struct fuse_out_header);
++
++	unsigned int reqsize = 0;
++
++	/*
++	 * Uring has all headers separated from args - args is payload only
++	 */
++	if (!cs->is_uring)
++		reqsize = sizeof(struct fuse_out_header);
+ 
+ 	reqsize += fuse_len_args(args->out_numargs, args->out_args);
+ 
+diff --git a/fs/fuse/fuse_dev_i.h b/fs/fuse/fuse_dev_i.h
+index 21eb1bdb492d0..4a8a4feb2df53 100644
+--- a/fs/fuse/fuse_dev_i.h
++++ b/fs/fuse/fuse_dev_i.h
+@@ -27,6 +27,10 @@ struct fuse_copy_state {
+ 	unsigned int len;
+ 	unsigned int offset;
+ 	unsigned int move_pages:1;
++	unsigned int is_uring:1;
++	struct {
++		unsigned int copied_sz; /* copied size into the user buffer */
++	} ring;
+ };
+ 
+ static inline struct fuse_dev *fuse_get_dev(struct file *file)
+-- 
+2.47.1
+

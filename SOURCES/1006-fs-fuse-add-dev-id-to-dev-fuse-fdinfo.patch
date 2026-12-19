@@ -1,0 +1,69 @@
+From 2d04b02a93e5da8dd50eff386dfa68feb7a92833 Mon Sep 17 00:00:00 2001
+From: Shreeya Patel <spatel@ciq.com>
+Date: Mon, 4 May 2026 10:12:39 +0000
+Subject: [PATCH] fs: fuse: add dev id to /dev/fuse fdinfo
+
+jira SECO-511
+commit-author Chen Linxuan <chenlinxuan@uniontech.com>
+commit f09222980d775199de2f5d739cf453f7bf39aa4a
+upstream-diff | There were conflicts seen while applying
+this patch due to the following missing commit :-
+786412a73e7e ("fuse: enable fuse-over-io-uring")
+
+This commit add fuse connection device id to
+fdinfo of opened /dev/fuse files.
+
+Related discussions can be found at links below.
+
+Link: https://lore.kernel.org/all/CAJfpegvEYUgEbpATpQx8NqVR33Mv-VK96C+gbTag1CEUeBqvnA@mail.gmail.com/
+	Signed-off-by: Chen Linxuan <chenlinxuan@uniontech.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit f09222980d775199de2f5d739cf453f7bf39aa4a)
+	Signed-off-by: Shreeya Patel <spatel@ciq.com>
+---
+ fs/fuse/dev.c | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index 7b1723870fdfb..e483ec976b9b3 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -21,6 +21,7 @@
+ #include <linux/swap.h>
+ #include <linux/splice.h>
+ #include <linux/sched.h>
++#include <linux/seq_file.h>
+ 
+ #define CREATE_TRACE_POINTS
+ #include "fuse_trace.h"
+@@ -2470,6 +2471,17 @@ static long fuse_dev_ioctl(struct file *file, unsigned int cmd,
+ 	}
+ }
+ 
++#ifdef CONFIG_PROC_FS
++static void fuse_dev_show_fdinfo(struct seq_file *seq, struct file *file)
++{
++	struct fuse_dev *fud = fuse_get_dev(file);
++	if (!fud)
++		return;
++
++	seq_printf(seq, "fuse_connection:\t%u\n", fud->fc->dev);
++}
++#endif
++
+ const struct file_operations fuse_dev_operations = {
+ 	.owner		= THIS_MODULE,
+ 	.open		= fuse_dev_open,
+@@ -2482,6 +2494,9 @@ const struct file_operations fuse_dev_operations = {
+ 	.fasync		= fuse_dev_fasync,
+ 	.unlocked_ioctl = fuse_dev_ioctl,
+ 	.compat_ioctl   = compat_ptr_ioctl,
++#ifdef CONFIG_PROC_FS
++	.show_fdinfo	= fuse_dev_show_fdinfo,
++#endif
+ };
+ EXPORT_SYMBOL_GPL(fuse_dev_operations);
+ 
+-- 
+2.47.1
+

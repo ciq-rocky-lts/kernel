@@ -1,0 +1,43 @@
+From 2fdeb3e2f6e31e83b0d2c31bbf3065d2bd26ec4f Mon Sep 17 00:00:00 2001
+From: Jeremy Allison <jallison@ciq.com>
+Date: Thu, 5 Mar 2026 11:19:36 -0800
+Subject: [PATCH] crypto: rng - Override drivers/char/random in FIPS mode
+
+commit-author Herbert Xu <herbert.xu@redhat.com>
+commit 8b0beca705b3877e24cccdd672422c66bbd75635
+commit-source https://gitlab.com/cki-project/kernel-ark
+
+Upstream Status: RHEL only
+
+Restore the changes to use the crypto RNG in drivers/char/random
+which were reverted after 5.18.
+
+This reverts commit 297bcb88233101e8d5062729ff3a5f989bad1c3b.
+
+This also brings the code up-to-date with respect to centos-stream
+commit 9de3a7339793d3c516b9305a8854267156f90c53 so that changes that
+were made after the kernel-ark revert have been brought in.
+
+Signed-off-by: Herbert Xu <herbert.xu@redhat.com>
+Signed-off-by: Jeremy Allison <jallison@ciq.com>
+---
+ include/linux/crypto.h | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/include/linux/crypto.h b/include/linux/crypto.h
+index cd78d16ee5d65..8c7f5331ba4fa 100644
+--- a/include/linux/crypto.h
++++ b/include/linux/crypto.h
+@@ -133,7 +133,8 @@
+ #define CRYPTO_TFM_REQ_FORBID_WEAK_KEYS	0x00000100
+ #define CRYPTO_TFM_REQ_MAY_SLEEP	0x00000200
+ #define CRYPTO_TFM_REQ_MAY_BACKLOG	0x00000400
+-#define CRYPTO_TFM_REQ_NEED_RESEED	0x00000800
++#define CRYPTO_TFM_REQ_ON_STACK		0x00000800
++#define CRYPTO_TFM_REQ_NEED_RESEED	0x00001000
+ 
+ #define CRYPTO_TFM_FIPS_COMPLIANCE	0x80000000
+ 
+-- 
+2.47.1
+

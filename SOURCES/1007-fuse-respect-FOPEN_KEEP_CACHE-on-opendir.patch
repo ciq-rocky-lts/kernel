@@ -1,0 +1,41 @@
+From 8a6ec0f99ac5e09783c966f80675885f3f666179 Mon Sep 17 00:00:00 2001
+From: Shreeya Patel <spatel@ciq.com>
+Date: Mon, 4 May 2026 10:14:42 +0000
+Subject: [PATCH] fuse: respect FOPEN_KEEP_CACHE on opendir
+
+jira SECO-518
+commit-author Amir Goldstein <amir73il@gmail.com>
+commit 03f275adb8fbd7b4ebe96a1ad5044d8e602692dc
+
+The re-factoring of fuse_dir_open() missed the need to invalidate
+directory inode page cache with open flag FOPEN_KEEP_CACHE.
+
+Fixes: 7de64d521bf92 ("fuse: break up fuse_open_common()")
+	Reported-by: Prince Kumar <princer@google.com>
+Closes: https://lore.kernel.org/linux-fsdevel/CAEW=TRr7CYb4LtsvQPLj-zx5Y+EYBmGfM24SuzwyDoGVNoKm7w@mail.gmail.com/
+	Signed-off-by: Amir Goldstein <amir73il@gmail.com>
+Link: https://lore.kernel.org/r/20250101130037.96680-1-amir73il@gmail.com
+	Reviewed-by: Bernd Schubert <bernd.schubert@fastmail.fm>
+	Signed-off-by: Christian Brauner <brauner@kernel.org>
+(cherry picked from commit 03f275adb8fbd7b4ebe96a1ad5044d8e602692dc)
+	Signed-off-by: Shreeya Patel <spatel@ciq.com>
+---
+ fs/fuse/dir.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/fs/fuse/dir.c b/fs/fuse/dir.c
+index f9e4ce8adfc06..f2fadaf084843 100644
+--- a/fs/fuse/dir.c
++++ b/fs/fuse/dir.c
+@@ -1696,6 +1696,8 @@ static int fuse_dir_open(struct inode *inode, struct file *file)
+ 		 */
+ 		if (ff->open_flags & (FOPEN_STREAM | FOPEN_NONSEEKABLE))
+ 			nonseekable_open(inode, file);
++		if (!(ff->open_flags & FOPEN_KEEP_CACHE))
++			invalidate_inode_pages2(inode->i_mapping);
+ 	}
+ 
+ 	return err;
+-- 
+2.47.1
+

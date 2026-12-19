@@ -1,0 +1,112 @@
+From f1761a7378b5c7e01aa3d6a0aeadb702f1ce2e71 Mon Sep 17 00:00:00 2001
+From: Brett Mastbergen <bmastbergen@ciq.com>
+Date: Wed, 12 Aug 2026 13:26:22 -0400
+Subject: [PATCH] selftests/fuse: adapt fuse_mnt to libfuse3 API
+
+jira SECO-478
+RFE: FUSE_IO_URING
+On systems with only libfuse3-devel installed (no libfuse2-devel),
+fuse_mnt.c fails to compile because fuse3 requires API version 30+.
+
+Update fuse_mnt.c from FUSE API version 26 to 31:
+
+  - getattr, truncate: add struct fuse_file_info * parameter
+  - readdir: add enum fuse_readdir_flags parameter
+  - filler calls: add flags argument
+
+Also update the Makefile to try pkg-config fuse3 as a fallback when
+pkg-config fuse is not available.
+
+Signed-off-by: Brett Mastbergen <bmastbergen@ciq.com>
+---
+ .../selftests/filesystems/fuse/Makefile       |  7 +++++++
+ .../selftests/filesystems/fuse/fuse_mnt.c     | 21 ++++++++++++-------
+ 2 files changed, 21 insertions(+), 7 deletions(-)
+
+diff --git a/tools/testing/selftests/filesystems/fuse/Makefile b/tools/testing/selftests/filesystems/fuse/Makefile
+index 612aad69a93aa..b63f50f656a66 100644
+--- a/tools/testing/selftests/filesystems/fuse/Makefile
++++ b/tools/testing/selftests/filesystems/fuse/Makefile
+@@ -9,13 +9,20 @@ include ../../lib.mk
+ 
+ VAR_CFLAGS := $(shell pkg-config fuse --cflags 2>/dev/null)
+ ifeq ($(VAR_CFLAGS),)
++# libfuse2-devel not found; try fuse3 which provides v2 compat headers
++VAR_CFLAGS := $(shell pkg-config fuse3 --cflags 2>/dev/null)
++ifeq ($(VAR_CFLAGS),)
+ VAR_CFLAGS := -D_FILE_OFFSET_BITS=64 -I/usr/include/fuse
+ endif
++endif
+ 
+ VAR_LDLIBS := $(shell pkg-config fuse --libs 2>/dev/null)
+ ifeq ($(VAR_LDLIBS),)
++VAR_LDLIBS := $(shell pkg-config fuse3 --libs 2>/dev/null)
++ifeq ($(VAR_LDLIBS),)
+ VAR_LDLIBS := -lfuse -pthread
+ endif
++endif
+ 
+ $(OUTPUT)/fuse_mnt: CFLAGS += $(VAR_CFLAGS)
+ $(OUTPUT)/fuse_mnt: LDLIBS += $(VAR_LDLIBS)
+diff --git a/tools/testing/selftests/filesystems/fuse/fuse_mnt.c b/tools/testing/selftests/filesystems/fuse/fuse_mnt.c
+index d12b17f30fadc..44a2b5e0fd1dd 100644
+--- a/tools/testing/selftests/filesystems/fuse/fuse_mnt.c
++++ b/tools/testing/selftests/filesystems/fuse/fuse_mnt.c
+@@ -4,7 +4,7 @@
+  * Creates a simple FUSE filesystem with a single read-write file (/test)
+  */
+ 
+-#define FUSE_USE_VERSION 26
++#define FUSE_USE_VERSION 31
+ 
+ #include <fuse.h>
+ #include <stdio.h>
+@@ -20,8 +20,10 @@ static char *content;
+ static size_t content_size = 0;
+ static const char test_path[] = "/test";
+ 
+-static int test_getattr(const char *path, struct stat *st)
++static int test_getattr(const char *path, struct stat *st,
++			struct fuse_file_info *fi)
+ {
++	(void)fi;
+ 	memset(st, 0, sizeof(*st));
+ 
+ 	if (!strcmp(path, "/")) {
+@@ -41,14 +43,17 @@ static int test_getattr(const char *path, struct stat *st)
+ }
+ 
+ static int test_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
+-			off_t offset, struct fuse_file_info *fi)
++			off_t offset, struct fuse_file_info *fi,
++			enum fuse_readdir_flags flags)
+ {
++	(void)flags;
++
+ 	if (strcmp(path, "/"))
+ 		return -ENOENT;
+ 
+-	filler(buf, ".", NULL, 0);
+-	filler(buf, "..", NULL, 0);
+-	filler(buf, test_path + 1, NULL, 0);
++	filler(buf, ".", NULL, 0, 0);
++	filler(buf, "..", NULL, 0, 0);
++	filler(buf, test_path + 1, NULL, 0, 0);
+ 
+ 	return 0;
+ }
+@@ -107,8 +112,10 @@ static int test_write(const char *path, const char *buf, size_t size,
+ 	return size;
+ }
+ 
+-static int test_truncate(const char *path, off_t size)
++static int test_truncate(const char *path, off_t size,
++			 struct fuse_file_info *fi)
+ {
++	(void)fi;
+ 	if (strcmp(path, test_path) != 0)
+ 		return -ENOENT;
+ 
+-- 
+2.47.1
+

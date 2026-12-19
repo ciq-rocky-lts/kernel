@@ -1,0 +1,38 @@
+From 00b48f70ca75d58780cc3c37414d53c8ec9b3a70 Mon Sep 17 00:00:00 2001
+From: Sultan Alsawaf <sultan@ciq.com>
+Date: Wed, 11 Jun 2025 14:16:35 -0700
+Subject: [PATCH] crypto: drbg - Align buffers to at least a cache line
+
+None of the ciphers used by the DRBG have an alignment requirement; thus,
+they all return 0 from .crypto_init, resulting in inconsistent alignment
+across all buffers.
+
+Align all buffers to at least a cache line to improve performance. This is
+especially useful when multiple DRBG instances are used, since it prevents
+false sharing of cache lines between the different instances.
+
+Signed-off-by: Sultan Alsawaf <sultan@ciq.com>
+---
+ crypto/drbg.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/crypto/drbg.c b/crypto/drbg.c
+index 20321c8140e0d..250afd830b898 100644
+--- a/crypto/drbg.c
++++ b/crypto/drbg.c
+@@ -1292,6 +1292,12 @@ static inline int drbg_alloc_state(struct drbg_state *drbg)
+ 	if (ret < 0)
+ 		goto err;
+ 
++	/*
++	 * Align to at least a cache line for better performance. This also
++	 * prevents false sharing of cache lines between different instances.
++	 */
++	ret = max(ret, L1_CACHE_BYTES - 1);
++
+ 	drbg->Vbuf = kmalloc(drbg_statelen(drbg) + ret, GFP_KERNEL);
+ 	if (!drbg->Vbuf) {
+ 		ret = -ENOMEM;
+-- 
+2.47.1
+

@@ -1,0 +1,53 @@
+From 8c49c4883a34041670ca7e0ccc42be7c9c4ee6af Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Tue, 15 Dec 2026 16:16:38 -0500
+Subject: [PATCH] drm/amdkfd: Check bounds for allocate_sdma_queue
+ restore_sdma_id
+
+jira VULN-239599
+cve CVE-2026-97497
+commit-author David Francis <David.Francis@amd.com>
+commit bfe9a7545b2a7be1c543f1741e16f2d5ec4116ae
+
+allocate_sdma_queue has an option where the sdma queue id can be
+specified (used by CRIU). We weren't bounds-checking that
+value.
+
+Confirm it's less than the maximum number of queues.
+
+	Signed-off-by: David Francis <David.Francis@amd.com>
+	Reviewed-by: Harish Kasiviswanathan <Harish.Kasiviswanathan@amd.com>
+	Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+(cherry picked from commit bfe9a7545b2a7be1c543f1741e16f2d5ec4116ae)
+Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ drivers/gpu/drm/amd/amdkfd/kfd_device_queue_manager.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/drivers/gpu/drm/amd/amdkfd/kfd_device_queue_manager.c b/drivers/gpu/drm/amd/amdkfd/kfd_device_queue_manager.c
+index a5316fc9969e..0aab184675c6 100644
+--- a/drivers/gpu/drm/amd/amdkfd/kfd_device_queue_manager.c
++++ b/drivers/gpu/drm/amd/amdkfd/kfd_device_queue_manager.c
+@@ -1607,6 +1607,9 @@ static int allocate_sdma_queue(struct device_queue_manager *dqm,
+ 		}
+ 
+ 		if (restore_sdma_id) {
++			if (*restore_sdma_id >= get_num_sdma_queues(dqm))
++				return -EINVAL;
++
+ 			/* Re-use existing sdma_id */
+ 			if (!test_bit(*restore_sdma_id, dqm->sdma_bitmap)) {
+ 				dev_err(dev, "SDMA queue already in use\n");
+@@ -1633,6 +1636,9 @@ static int allocate_sdma_queue(struct device_queue_manager *dqm,
+ 			return -ENOMEM;
+ 		}
+ 		if (restore_sdma_id) {
++			if (*restore_sdma_id >= get_num_xgmi_sdma_queues(dqm))
++				return -EINVAL;
++
+ 			/* Re-use existing sdma_id */
+ 			if (!test_bit(*restore_sdma_id, dqm->xgmi_sdma_bitmap)) {
+ 				dev_err(dev, "SDMA queue already in use\n");
+-- 
+2.52.1
+

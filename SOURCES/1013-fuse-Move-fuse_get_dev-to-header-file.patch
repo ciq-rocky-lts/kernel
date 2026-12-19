@@ -1,0 +1,68 @@
+From 38487da5919a7e138685c3b40f376de4b4479a95 Mon Sep 17 00:00:00 2001
+From: Jonathan Maple <jmaple@ciq.com>
+Date: Thu, 5 Mar 2026 14:50:50 -0500
+Subject: [PATCH] fuse: Move fuse_get_dev to header file
+
+jira SECO-478
+RFE: FUSE_IO_URING
+commit-author Bernd Schubert <bschubert@ddn.com>
+commit 867d93dcdede5ea453543085d1ed0bf43cde60de
+
+Another preparation patch, as this function will be needed by
+fuse/dev.c and fuse/dev_uring.c.
+
+	Signed-off-by: Bernd Schubert <bschubert@ddn.com>
+	Reviewed-by: Josef Bacik <josef@toxicpanda.com>
+	Reviewed-by: Joanne Koong <joannelkoong@gmail.com>
+	Reviewed-by: Luis Henriques <luis@igalia.com>
+	Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+(cherry picked from commit 867d93dcdede5ea453543085d1ed0bf43cde60de)
+	Signed-off-by: Jonathan Maple <jmaple@ciq.com>
+---
+ fs/fuse/dev.c        | 9 ---------
+ fs/fuse/fuse_dev_i.h | 9 +++++++++
+ 2 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/fs/fuse/dev.c b/fs/fuse/dev.c
+index 0f923f7c4446d..bcf2d4e175ee5 100644
+--- a/fs/fuse/dev.c
++++ b/fs/fuse/dev.c
+@@ -36,15 +36,6 @@ MODULE_ALIAS("devname:fuse");
+ 
+ static struct kmem_cache *fuse_req_cachep;
+ 
+-static struct fuse_dev *fuse_get_dev(struct file *file)
+-{
+-	/*
+-	 * Lockless access is OK, because file->private data is set
+-	 * once during mount and is valid until the file is released.
+-	 */
+-	return READ_ONCE(file->private_data);
+-}
+-
+ static void fuse_request_init(struct fuse_mount *fm, struct fuse_req *req)
+ {
+ 	INIT_LIST_HEAD(&req->list);
+diff --git a/fs/fuse/fuse_dev_i.h b/fs/fuse/fuse_dev_i.h
+index 4fcff2223fa60..e7ea1b21c1820 100644
+--- a/fs/fuse/fuse_dev_i.h
++++ b/fs/fuse/fuse_dev_i.h
+@@ -8,6 +8,15 @@
+ 
+ #include <linux/types.h>
+ 
++static inline struct fuse_dev *fuse_get_dev(struct file *file)
++{
++	/*
++	 * Lockless access is OK, because file->private data is set
++	 * once during mount and is valid until the file is released.
++	 */
++	return READ_ONCE(file->private_data);
++}
++
+ void fuse_dev_end_requests(struct list_head *head);
+ 
+ #endif
+-- 
+2.47.1
+

@@ -1,0 +1,63 @@
+From 03a41b5fca3d54809d4152811ed08ebcf566fa43 Mon Sep 17 00:00:00 2001
+From: Jeremy Allison <jallison@ciq.com>
+Date: Thu, 16 Apr 2026 17:24:36 -0700
+Subject: [PATCH] When in fips mode, self-test errors must panic.
+
+Requested by the lab.
+
+Signed-off-by: Jeremy Allison <jallison@ciq.com>
+---
+ lib/crypto/aescfb.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/lib/crypto/aescfb.c b/lib/crypto/aescfb.c
+index 749dc1258a44b..3072750c39080 100644
+--- a/lib/crypto/aescfb.c
++++ b/lib/crypto/aescfb.c
+@@ -11,6 +11,7 @@
+ #include <crypto/aes.h>
+ 
+ #include <asm/irqflags.h>
++#include <linux/fips.h>
+ 
+ static void aescfb_encrypt_block(const struct crypto_aes_ctx *ctx, void *dst,
+ 				 const void *src)
+@@ -220,6 +221,8 @@ static int __init libaescfb_init(void)
+ 
+ 		if (aes_expandkey(&ctx, aescfb_tv[i].key, aescfb_tv[i].klen)) {
+ 			pr_err("aes_expandkey() failed on vector %d\n", i);
++			if (fips_enabled)
++				panic("aes_expandkey() failed on vector %d\n", i);
+ 			return -ENODEV;
+ 		}
+ 
+@@ -227,6 +230,8 @@ static int __init libaescfb_init(void)
+ 			       aescfb_tv[i].iv);
+ 		if (memcmp(buf, aescfb_tv[i].ctext, aescfb_tv[i].len)) {
+ 			pr_err("aescfb_encrypt() #1 failed on vector %d\n", i);
++			if (fips_enabled)
++				panic("aescfb_encrypt() #1 failed on vector %d\n", i);
+ 			return -ENODEV;
+ 		}
+ 
+@@ -234,6 +239,8 @@ static int __init libaescfb_init(void)
+ 		aescfb_decrypt(&ctx, buf, buf, aescfb_tv[i].len, aescfb_tv[i].iv);
+ 		if (memcmp(buf, aescfb_tv[i].ptext, aescfb_tv[i].len)) {
+ 			pr_err("aescfb_decrypt() failed on vector %d\n", i);
++			if (fips_enabled)
++				panic("aescfb_decrypt() failed on vector %d\n", i);
+ 			return -ENODEV;
+ 		}
+ 
+@@ -241,6 +248,8 @@ static int __init libaescfb_init(void)
+ 		aescfb_encrypt(&ctx, buf, buf, aescfb_tv[i].len, aescfb_tv[i].iv);
+ 		if (memcmp(buf, aescfb_tv[i].ctext, aescfb_tv[i].len)) {
+ 			pr_err("aescfb_encrypt() #2 failed on vector %d\n", i);
++			if (fips_enabled)
++				panic("aescfb_encrypt() #2 failed on vector %d\n", i);
+ 
+ 			return -ENODEV;
+ 		}
+-- 
+2.47.1
+
