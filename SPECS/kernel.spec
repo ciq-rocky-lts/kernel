@@ -3,7 +3,7 @@
 # environment changes that affect %%install need to go
 # here before the %%install macro is pre-built.
 
-%define ciq_patch_version 48
+%define ciq_patch_version 49
 %define ciq_build_id 1
 %define ciq_patch_build_str +%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el9_2_ciq
@@ -1843,6 +1843,8 @@ Patch1000873: 0828-net-usb-ipheth-fix-carrier_work-UAF-on-disconnect.patch
 Patch1000874: 0829-media-cec-cec-adap-always-cancel-work-in-cec_transmi.patch
 Patch1000875: 0830-media-cec-disable-delayed-work-before-freeing-an-int.patch
 Patch1000876: 0831-netfilter-ipset-make-sure-gc-is-properly-stopped.patch
+#CIQ Patch Version: 284.30.1+49.1.el9_2_ciq
+Patch1000877: 0832-tls-set-the-copy-cursor-before-cloning-plaintext.patch
 
 # END OF PATCH DEFINITIONS
 
@@ -3398,6 +3400,7 @@ ApplyOptionalPatch 0828-net-usb-ipheth-fix-carrier_work-UAF-on-disconnect.patch
 ApplyOptionalPatch 0829-media-cec-cec-adap-always-cancel-work-in-cec_transmi.patch
 ApplyOptionalPatch 0830-media-cec-disable-delayed-work-before-freeing-an-int.patch
 ApplyOptionalPatch 0831-netfilter-ipset-make-sure-gc-is-properly-stopped.patch
+ApplyOptionalPatch 0832-tls-set-the-copy-cursor-before-cloning-plaintext.patch
 
 # END OF PATCH APPLICATIONS
 
@@ -5281,6 +5284,9 @@ fi
 #
 #
 %changelog
+* Fri Dec 18 2026 Jonathan Maple <jmaple@ciq.com> - 5.14.0-284.30.1+49.1.el9_2_ciq
+- tls: set the copy cursor before cloning plaintext (Jonathan Maple) [ciqres] {CVE-2026-145930}
+
 * Mon Dec 14 2026 Jonathan Maple <jmaple@ciq.com> - 5.14.0-284.30.1+48.1.el9_2_ciq
 - netfilter: ipset: make sure gc is properly stopped (Hailey Mothershead) [ciqres] {CVE-2026-72434}
 - media: cec: disable delayed work before freeing an interrupted transmit (Hailey Mothershead) [ciqres] {CVE-2026-89899}
