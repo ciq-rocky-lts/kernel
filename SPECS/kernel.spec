@@ -22,7 +22,7 @@ Summary: The Linux kernel
 %define pkgrelease 1160.119.1.el7
 
 #CIQ Versionsing for the kernel
-%define ciq_patch_version 24
+%define ciq_patch_version 25
 %define ciq_build_id 1
 %define ciq_patch_build_str .%{ciq_patch_version}.%{ciq_build_id}
 %define ciq_dist_tag .el7_9.ciqcbr
@@ -718,6 +718,16 @@ Patch1187: 0161-Bluetooth-RFCOMM-validate-skb-length-in-rfcomm_recv_.patch
 Patch1188: 0162-Bluetooth-RFCOMM-Reject-short-EA-0-frames-in-rfcomm_.patch
 Patch1189: 0163-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
 Patch1190: 0164-ipv6-Remove-IPV6_ADDRFORM.patch
+#CIQ Patch Version: 1160.119.1.el7_9.ciqcbr.25.1
+Patch1191: 0165-Bluetooth-MGMT-validate-LTK-enc_size-on-load.patch
+Patch1192: 0166-skbuff-introduce-skb_pull_data.patch
+Patch1193: 0167-Bluetooth-RFCOMM-validate-skb-length-in-MCC-handlers.patch
+Patch1194: 0168-scsi-qla2xxx-Bound-rsp_info_len-to-avoid-OOB-sense-d.patch
+Patch1195: 0169-net-iucv-filter-frames-in-afiucv_hs_rcv-by-ingress-d.patch
+Patch1196: 0170-scsi-target-iscsi-Bound-iscsi_encode_text_output-app.patch
+Patch1197: 0171-ipv6-exthdrs-refresh-nh-pointer-after-ipv6_hop_jumbo.patch
+Patch1198: 0172-ALSA-aloop-Fix-peer-runtime-UAF-during-format-change.patch
+Patch1199: 0173-ALSA-aloop-Fix-racy-access-at-PCM-trigger.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVRA}-root
 
@@ -1251,6 +1261,15 @@ ApplyOptionalPatch 0161-Bluetooth-RFCOMM-validate-skb-length-in-rfcomm_recv_.pat
 ApplyOptionalPatch 0162-Bluetooth-RFCOMM-Reject-short-EA-0-frames-in-rfcomm_.patch
 ApplyOptionalPatch 0163-netfilter-nf_conntrack-avoid-truncating-IPv6-nexthdr.patch
 ApplyOptionalPatch 0164-ipv6-Remove-IPV6_ADDRFORM.patch
+ApplyOptionalPatch 0165-Bluetooth-MGMT-validate-LTK-enc_size-on-load.patch
+ApplyOptionalPatch 0166-skbuff-introduce-skb_pull_data.patch
+ApplyOptionalPatch 0167-Bluetooth-RFCOMM-validate-skb-length-in-MCC-handlers.patch
+ApplyOptionalPatch 0168-scsi-qla2xxx-Bound-rsp_info_len-to-avoid-OOB-sense-d.patch
+ApplyOptionalPatch 0169-net-iucv-filter-frames-in-afiucv_hs_rcv-by-ingress-d.patch
+ApplyOptionalPatch 0170-scsi-target-iscsi-Bound-iscsi_encode_text_output-app.patch
+ApplyOptionalPatch 0171-ipv6-exthdrs-refresh-nh-pointer-after-ipv6_hop_jumbo.patch
+ApplyOptionalPatch 0172-ALSA-aloop-Fix-peer-runtime-UAF-during-format-change.patch
+ApplyOptionalPatch 0173-ALSA-aloop-Fix-racy-access-at-PCM-trigger.patch
 
 # Any further pre-build tree manipulations happen here.
 
@@ -2254,6 +2273,17 @@ fi
 %kernel_variant_files %{with_kdump} kdump
 
 %changelog
+* Wed Dec 23 2026 Shreeya Patel <spatel@ciq.com> - 3.10.0-1160.119.1.el7_9.ciqcbr.25.1
+- ALSA: aloop: Fix racy access at PCM trigger (Jonathan Maple) [ciqres] {CVE-2026-23191}
+- ALSA: aloop: Fix peer runtime UAF during format-change stop (Jonathan Maple) [ciqres] {CVE-2026-46090}
+- ipv6: exthdrs: refresh nh pointer after ipv6_hop_jumbo() (Jonathan Maple) [ciqres] {CVE-2026-63924 CVE-2026-63922}
+- scsi: target: iscsi: Bound iscsi_encode_text_output() appends to rsp_buf (Jonathan Maple) [ciqres] {CVE-2026-63887}
+- net/iucv: filter frames in afiucv_hs_rcv() by ingress device (CIQ Kernel Automation) [ciqres] {CVE-2026-81003}
+- scsi: qla2xxx: Bound rsp_info_len to avoid OOB sense-data read (CIQ Kernel Automation) [ciqres] {CVE-2026-89846}
+- Bluetooth: RFCOMM: validate skb length in MCC handlers (CIQ Kernel Automation) [ciqres] {CVE-2026-53254}
+- skbuff: introduce skb_pull_data (Jonathan Maple) [ciqres] {CVE-2026-53254}
+- Bluetooth: MGMT: validate LTK enc_size on load (CIQ Kernel Automation) [ciqres] {CVE-2026-43020}
+
 * Wed Dec 09 2026 Brett Mastbergen <bmastbergen@ciq.com> - 3.10.0-1160.119.1.el7_9.ciqcbr.24.1
 - ipv6: Remove IPV6_ADDRFORM. (Brett Mastbergen) [ciqres] {CVE-2026-143466}
 - netfilter: nf_conntrack: avoid truncating IPv6 nexthdr offset (CIQ Kernel Automation) [ciqres] {CVE-2026-139281}
